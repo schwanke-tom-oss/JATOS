@@ -4424,6 +4424,15 @@ html.g2 .es-mz-k h3{font-size:16px!important;font-weight:900!important}
 .gr-t .gr-g{width:70px;padding:6px 8px;text-align:right}
 .gr-sum{font-size:11.5px;color:var(--tx2);padding:8px 2px}
 .gr-tr{max-height:30vh;overflow-y:auto}
+/* Wochenplan: alle Sportarten */
+.sp-wpi{position:relative}
+.sp-wpi .sa-ic{width:26px;height:26px;border-radius:50%}
+.sp-wpi .sa-ic svg{width:100%;height:100%}
+.sp-wpd.art .sp-wpi{background:rgba(185,160,255,.16)}
+.sp-wp2{position:absolute;right:-7px;bottom:-5px;font-size:11px;line-height:1;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--card);box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
+.sp-wpz{font-size:9px;color:var(--tx3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
+.wp-dazu{margin:6px 0 4px}.wp-dazu summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--spo);padding:6px 0}
+.sp-wpi .sa-ic,.sp-wpi .sa-ic.pk-ic:not(.gross){width:30px!important;height:30px!important;border-radius:50%!important;overflow:hidden;background:none}.sp-wpi .sa-ic svg,.sp-wpi .sa-ic.pk-ic:not(.gross) svg.pk{width:28px!important;height:28px!important;overflow:hidden}.sp-wpi .sa-ic i{display:none}
 
 </style>
 </head>
@@ -17819,6 +17828,59 @@ function esBarcode(mahl) {
   });
 }
 
+/* ---------- Wochenplan mit allen Sportarten, Uhrzeit, Notiz und zweiter Einheit (Toms Wunsch 28.11.) ----------
+   Eintrag: { k: lauf|kraft|sonst|ruhe, plan?, sart?, zeit?, notiz?, dazu?: { sart, zeit, notiz } } */
+const wpSaListe = () => {
+  const n = {}; S.workouts.forEach(w => { const k = sportArt(w).k; n[k] = (n[k] || 0) + 1; });
+  const oft = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 8);
+  const alle = Object.values(SA).filter(s => s.k !== 'sonst').sort((a, b) => a.n.localeCompare(b.n, 'de'));
+  return { oft, alle };
+};
+const wpSaOpts = (sel, leer) => { const { oft, alle } = wpSaListe(), o = s => `<option value="${s.k}"${s.k === sel ? ' selected' : ''}>${s.ic} ${esc(s.n)}</option>`;
+  return `${leer ? `<option value="">${leer}</option>` : ''}${oft.length ? `<optgroup label="Oft gemacht">${oft.filter(k => SA[k]).map(k => o(SA[k])).join('')}</optgroup>` : ''}<optgroup label="Alle Sportarten">${alle.map(o).join('')}</optgroup>`; };
+const wpErledigt = (d, p) => { const L = S.workouts.filter(w => w.date === d); if (!p) return L.length > 0; if (p.k === 'ruhe') return true;
+  return p.sart ? L.some(w => sportArt(w).k === p.sart) : L.some(w => p.k === w.kind); };
+const wpName = p => p.sart && SA[p.sart] ? SA[p.sart].n : p.plan && byId(S.templates, p.plan) ? byId(S.templates, p.plan).name : WP_ART[p.k];
+function wochenplan() {
+  const t = today(), w0 = mondayOf(t), wk = UI.wpWoche && /^\d{4}-\d\d-\d\d$/.test(UI.wpWoche) ? UI.wpWoche : w0, tage = Array.from({ length: 7 }, (_, i) => addD(wk, i));
+  const off = Math.round(dayDiff(w0, wk) / 7), titel = off === 0 ? 'Diese Woche' : off === 1 ? 'Nächste Woche' : off === -1 ? 'Letzte Woche' : `KW ${kw(wk)}`;
+  const von = pd(wk), bis = pd(addD(wk, 6)), spanne = `${von.getDate()}.${von.getMonth() === bis.getMonth() ? '' : ' ' + MON[von.getMonth()].slice(0, 3)} – ${bis.getDate()}. ${MON[bis.getMonth()].slice(0, 3)}`;
+  return `<div class="card"><div class="sp-wpk"><div class="grow" style="min-width:0"><h2 style="margin:0">${titel}</h2><span class="sub">KW ${kw(wk)} · ${spanne}</span></div>
+    ${off !== 0 ? '<button class="btn sm sec" data-act="wpWoche" data-v="0">Heute</button>' : ''}<button class="ibtn" data-act="wpWoche" data-v="-1" aria-label="Vorige Woche">‹</button><button class="ibtn" data-act="wpWoche" data-v="1" aria-label="Nächste Woche">›</button></div>
+    <div class="sp-wp">${tage.map(d => {
+    const p = wpTag(d), eig = !!(S.wplanTag || {})[d], done = wpErledigt(d, p) && !!p, pl = p && p.plan ? byId(S.templates, p.plan) : null, wt = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][pd(d).getDay()];
+    const ico = !p ? '<i>+</i>' : p.sart ? sportIcon({ sart: p.sart }) : ICO[p.k];
+    return `<button class="sp-wpd ${p ? p.k : 'leer'}${p && p.sart ? ' art' : ''}${d === t ? ' heute' : ''}${d < t ? ' vorbei' : ''}${done ? ' ok' : ''}${eig ? ' eigen' : ''}" data-act="wpEdit" data-d="${d}"><span class="sp-wpw">${d === t ? 'Heute' : wt + ' ' + pd(d).getDate() + '.'}</span><span class="sp-wpi"${pl && pl.color ? ` style="color:${pl.color};background:${pl.color}2e"` : ''}>${ico}${p && p.dazu && SA[p.dazu.sart] ? `<b class="sp-wp2" title="${esc(SA[p.dazu.sart].n)}">${SA[p.dazu.sart].ic}</b>` : ''}</span><span class="sp-wpl">${p ? esc(wpName(p)) : ''}</span>${p && (p.zeit || p.notiz) ? `<span class="sp-wpz">${esc(p.zeit || p.notiz)}</span>` : ''}${done ? '<em>✓</em>' : ''}</button>`; }).join('')}</div>
+    <div class="sub" style="margin-top:8px">Tag antippen zum Planen, auch Handball, Schwimmen und jede andere Sportart. Mit ‹ › planst du andere Wochen.</div></div>`;
+}
+ACT.wpEdit = d => {
+  const wtag = (pd(d.d).getDay() + 6) % 7 + 1, name = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][wtag - 1], cur = wpTag(d.d) || {}, eig = !!(S.wplanTag || {})[d.d], std = wpStd(d.d);
+  const wahl = [['lauf', 'Laufen', 'lauf'], ...S.templates.map(p => ['p:' + p.id, p.name, 'kraft', p.color]), ['kraft', S.templates.length ? 'Gym (ohne Plan)' : 'Gym', 'kraft'], ['art', 'Andere Sportart', 'sonst'], ['ruhe', 'Ruhetag', 'ruhe'], ['', 'Nichts', '']];
+  const akt = cur.sart && !['laufen'].includes(cur.sart) ? 'art' : cur.k === 'kraft' && cur.plan && byId(S.templates, cur.plan) ? 'p:' + cur.plan : cur.k === 'sonst' ? 'art' : cur.k || '';
+  const dz = cur.dazu || {};
+  const md = modal(`${name}, ${fmtD(d.d).replace(/^\w+, /, '')}`, `<div class="sp-wpwahl">${wahl.map(([k, l, ic, c]) => `<label><input type="radio" name="k" value="${k}" ${akt === k ? 'checked' : ''}><span>${ic ? `<em class="sp-wpic ${ic}"${c ? ` style="color:${c}"` : ''}>${ICO[ic]}</em>` : '<i>–</i>'}${esc(l)}</span></label>`).join('')}</div>
+    <div class="wp-art">${fSel('sart', 'Sportart', [], '')}</div>
+    <div class="wp-mehr"><div class="es-zf">${fIn('zeit', 'Uhrzeit (optional)', cur.zeit || '', 'time')}${fIn('notiz', 'Notiz (optional)', cur.notiz || '', 'text', 'placeholder="z. B. mit Freundin"')}</div>
+    <details class="wp-dazu"${dz.sart ? ' open' : ''}><summary>+ Zweite Einheit an diesem Tag</summary>${fSel('sart2', 'Sportart', [], '')}<div class="es-zf">${fIn('zeit2', 'Uhrzeit', dz.zeit || '', 'time')}${fIn('notiz2', 'Notiz', dz.notiz || '', 'text', 'placeholder="z. B. Verein"')}</div></details></div>
+    ${fChk('immer', `Jeden ${name} so planen (jede Woche)`, !eig && !!std && !!cur.k)}${eig ? fChk('zurueck', 'Nur diesen Tag zurücksetzen, wieder die Standardwoche nehmen', false) : ''}
+    <div class="sub">Mit Haken gilt es für jeden ${name}, zum Beispiel Handball im Verein. Ohne Haken nur für diesen einen Tag, zum Beispiel Schwimmen mit deiner Freundin.</div>`,
+    v => {
+      if (v.zurueck) { delete S.wplanTag[d.d]; return; }
+      let e;
+      if (!v.k) e = { k: '' };
+      else if (v.k.startsWith('p:')) e = { k: 'kraft', plan: v.k.slice(2) };
+      else if (v.k === 'art') { if (!v.sart) { toast('Bitte eine Sportart wählen'); return false; } e = { k: saKind(v.sart), sart: v.sart, plan: null }; }
+      else e = { k: v.k, plan: null };
+      if (e.k && e.k !== 'ruhe') { if (v.zeit) e.zeit = v.zeit; if (v.notiz.trim()) e.notiz = v.notiz.trim(); if (v.sart2) e.dazu = { sart: v.sart2, zeit: v.zeit2 || '', notiz: v.notiz2.trim() }; }
+      if (v.immer) { S.wplan = S.wplan || {}; if (e.k) S.wplan[wtag] = e; else delete S.wplan[wtag]; if (S.wplanTag) delete S.wplanTag[d.d]; }
+      else { S.wplanTag = S.wplanTag || {}; const s0 = wpStd(d.d) || { k: '' }; if (JSON.stringify(s0) === JSON.stringify(e)) delete S.wplanTag[d.d]; else S.wplanTag[d.d] = e; }
+    }, { still: true });
+  const f = md.form;
+  f.elements.sart.innerHTML = wpSaOpts(cur.sart || '', '– Sportart wählen –'); f.elements.sart2.innerHTML = wpSaOpts(dz.sart || '', '– keine –');
+  const zeig = () => { const k = (f.querySelector('input[name=k]:checked') || {}).value || ''; $('.wp-art', md.el).hidden = k !== 'art'; $('.wp-mehr', md.el).hidden = !k || k === 'ruhe'; };
+  f.addEventListener('change', zeig); zeig();
+};
+
 /* ---------- Reisen ---------- */
 const _cn = (() => { try { return new Intl.DisplayNames(['de'], { type: 'region' }); } catch (e) { return null; } })();
 const landName = a2 => { if (!a2) return ''; try { return (_cn && _cn.of(a2)) || a2; } catch (e) { return a2; } };
@@ -21573,7 +21635,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 155;
+const APP_V = 156;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
