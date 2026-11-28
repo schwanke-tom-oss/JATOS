@@ -4434,6 +4434,22 @@ html.g2 .es-mz-k h3{font-size:16px!important;font-weight:900!important}
 .wp-dazu{margin:6px 0 4px}.wp-dazu summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--spo);padding:6px 0}
 .sp-wpi .sa-ic,.sp-wpi .sa-ic.pk-ic:not(.gross){width:30px!important;height:30px!important;border-radius:50%!important;overflow:hidden;background:none}.sp-wpi .sa-ic svg,.sp-wpi .sa-ic.pk-ic:not(.gross) svg.pk{width:28px!important;height:28px!important;overflow:hidden}.sp-wpi .sa-ic i{display:none}
 
+/* Zuhause ohne Geräte */
+.sp-kat .zh-kat{grid-column:1/-1;background:linear-gradient(135deg,rgba(18,165,148,.22),rgba(18,165,148,.06));border-color:rgba(18,165,148,.45)}
+.zh-k{background:linear-gradient(135deg,rgba(18,165,148,.18),rgba(18,165,148,.04));border:1px solid rgba(18,165,148,.3)}
+.zh-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(18,165,148,.2);flex:none}
+.zh-h{display:flex;align-items:center;gap:6px;margin:14px 0 6px}.zh-h span{font-size:12px;opacity:.6;font-weight:500}
+.sp-ul.wahl>div.ub{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;text-align:left}.sp-ul.wahl>div.ub .ub-t{align-items:flex-start}
+
+/* Muskelbild als Frau: Pink statt Orange im ganzen Aufbau */
+.kb{position:relative}
+.kb.w{--amb:#ff5fa8;--spo:#ff5fa8;--fest:#ff9cc9}
+.kb-sex{position:absolute;top:-6px;right:-4px;z-index:3;font:600 10px/1 inherit;padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--tx2,#c8cbd4);cursor:pointer}
+.kb.w .kb-sex{border-color:rgba(255,95,168,.5);background:rgba(255,95,168,.14);color:#ffc2de}
+.kb-fx{pointer-events:none}.kb-haar{fill:#2a1f2a;stroke:none}.kb-ges{fill:none;stroke:rgba(255,255,255,.45);stroke-width:.45;stroke-linecap:round}.kb-brust{fill:none;stroke:rgba(255,95,168,.75);stroke-width:.75;stroke-linecap:round}
+html.g2 .kb.w .kb-haar{fill:color-mix(in srgb,var(--amb) 22%,#1a1420);stroke:color-mix(in srgb,var(--amb) 60%,#fff);stroke-width:.4;stroke-opacity:.6}
+html.g2 .kb.w .kb-ges{stroke:color-mix(in srgb,var(--amb) 45%,#fff);stroke-opacity:.8}html.g2 .kb.w .kb-brust{stroke:color-mix(in srgb,var(--amb) 60%,#fff);stroke-opacity:.7;stroke-width:.55}
+
 </style>
 </head>
 <body>
@@ -13358,10 +13374,11 @@ function uebWahl(cb) {
     const L = alle(); let list = null;
     if (q) list = L.filter(u => u[0].toLowerCase().includes(q.toLowerCase()) || u[1].toLowerCase().includes(q.toLowerCase()));
     else if (mus) list = L.filter(u => (u[2][mus] || 0) >= .5).sort((a, b) => (b[2][mus] || 0) - (a[2][mus] || 0));
+    else if (kat === 'Zuhause') list = L.filter(u => typeof uebZuhause === 'function' && uebZuhause(u[0])).sort((x, y) => UEB_KAT.indexOf(x[1]) - UEB_KAT.indexOf(y[1]));
     else if (kat) list = L.filter(u => u[1] === kat);
-    if (!list) return `<div class="sp-kat">${UEB_KAT.map(k => `<button type="button" data-k="${k}"><b>${k}</b><span>${L.filter(u => u[1] === k).length}</span></button>`).join('')}</div>
+    if (!list) return `<div class="sp-kat">${UEB_KAT.map(k => `<button type="button" data-k="${k}"><b>${k}</b><span>${L.filter(u => u[1] === k).length}</span></button>`).join('')}${typeof uebZuhause === 'function' ? `<button type="button" class="zh-kat" data-k="Zuhause"><b>🏠 Zuhause ohne Geräte</b><span>${L.filter(u => uebZuhause(u[0])).length}</span></button>` : ''}</div>
       <h3>Oder Muskel antippen</h3>${kbBild({}, 'wahl')}<button type="button" class="btn sec full sp-eig" data-eig="1">Eigene Übung eintippen</button>`;
-    return `<button type="button" class="sp-back" data-back="1">‹ ${esc(q ? 'Suche' : mus ? MUSKEL[mus] : kat)}</button><div class="sp-ul wahl">${list.map(u => `<button type="button" class="ub" data-n="${esc(u[0])}">${typeof uebIcon === 'function' ? uebIcon(u[0]) : ''}<div class="ub-t"><span>${esc(u[0])}</span><em>${Object.entries(u[2]).filter(([, w]) => w >= 1).map(([m]) => MUSKEL[m].replace(/ \(.*\)/, '')).join(', ')}</em></div></button>`).join('') || '<div class="sub">Nichts gefunden.</div>'}</div>${q ? `<button type="button" class="btn sec full" data-eig="1">„${esc(q)}“ als eigene Übung</button>` : ''}`;
+    return `<button type="button" class="sp-back" data-back="1">‹ ${esc(q ? 'Suche' : mus ? MUSKEL[mus] : kat === 'Zuhause' ? '🏠 Zuhause ohne Geräte' : kat)}</button><div class="sp-ul wahl">${list.map(u => `<button type="button" class="ub" data-n="${esc(u[0])}">${typeof uebIcon === 'function' ? uebIcon(u[0]) : ''}<div class="ub-t"><span>${esc(u[0])}</span><em>${Object.entries(u[2]).filter(([, w]) => w >= 1).map(([m]) => MUSKEL[m].replace(/ \(.*\)/, '')).join(', ')}</em></div></button>`).join('') || '<div class="sub">Nichts gefunden.</div>'}</div>${q ? `<button type="button" class="btn sec full" data-eig="1">„${esc(q)}“ als eigene Übung</button>` : ''}`;
   };
   const m = modal('Übung wählen', `<input class="in sp-such" placeholder="🔍 Übung suchen …" data-q="1"><div data-k="w">${inhalt()}</div>`, null, { focus: false });
   const box = $('[data-k=w]', m.el), re = () => box.innerHTML = inhalt();
@@ -16859,6 +16876,171 @@ function pkSpaeter(el, fn) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold: 0.1 });
   io.observe(el);
 }
+
+/* ---------- Zuhause trainieren: Übungen ohne Geräte für alle Muskeln (Toms Wunsch 28.11.) ---------- */
+const ZH_UEB = [
+  /* Brust */
+  ['Knie-Liegestütze', 'Brust', { brust: 1, trizeps: .5, schulter: .4 }], ['Schräge Liegestütze (Hände erhöht)', 'Brust', { brust: 1, trizeps: .4, schulter: .3 }],
+  ['Breite Liegestütze', 'Brust', { brust: 1, schulter: .5, trizeps: .3 }], ['Erhöhte Liegestütze (Füße hoch)', 'Brust', { brust: 1, schulter: .7, trizeps: .5 }],
+  ['Archer-Liegestütze', 'Brust', { brust: 1, trizeps: .5, schulter: .4, bauch: .3 }], ['Handflächen-Drücken (isometrisch)', 'Brust', { brust: 1, schulter: .3 }],
+  /* Rücken */
+  ['Superman', 'Rücken', { unterruecken: 1, gesaess: .5, oberruecken: .4 }], ['Reverse Snow Angels', 'Rücken', { oberruecken: 1, schulter: .6, trapez: .4, unterruecken: .4 }],
+  ['Y-T-W Heben (Bauchlage)', 'Rücken', { oberruecken: 1, schulter: .7, trapez: .5 }], ['Rudern unter dem Tisch', 'Rücken', { oberruecken: 1, lat: .7, bizeps: .5 }],
+  ['Bird Dog', 'Rücken', { unterruecken: 1, gesaess: .6, bauch: .5, schulter: .3 }], ['Handtuch-Latziehen (isometrisch)', 'Rücken', { lat: 1, oberruecken: .5, bizeps: .3 }],
+  /* Schultern */
+  ['Pike-Liegestütze', 'Schultern', { schulter: 1, trizeps: .6, trapez: .3 }], ['Handstand an der Wand', 'Schultern', { schulter: 1, trizeps: .6, bauch: .4, trapez: .3 }],
+  ['Armkreisen', 'Schultern', { schulter: 1, trapez: .2 }], ['Plank Shoulder Taps', 'Schultern', { schulter: .8, bauch: 1, seitbauch: .5 }],
+  /* Arme */
+  ['Stuhl-Dips', 'Arme', { trizeps: 1, brust: .4, schulter: .4 }], ['Diamant-Liegestütze', 'Arme', { trizeps: 1, brust: .6, schulter: .3 }],
+  ['Handtuch-Curls (isometrisch)', 'Arme', { bizeps: 1, unterarm: .5 }], ['Up-Down Plank', 'Arme', { trizeps: .8, schulter: .6, bauch: .8 }],
+  /* Beine */
+  ['Kniebeugen ohne Gewicht', 'Beine', { quad: 1, gesaess: .8, adduktoren: .4 }], ['Sprungkniebeugen', 'Beine', { quad: 1, gesaess: .8, waden: .5 }],
+  ['Wandsitzen (Wall Sit)', 'Beine', { quad: 1, gesaess: .4 }], ['Sumo-Kniebeugen ohne Gewicht', 'Beine', { quad: 1, adduktoren: .8, gesaess: .7 }],
+  ['Rückwärts-Ausfallschritte', 'Beine', { quad: 1, gesaess: .8, beinbeuger: .3 }], ['Seitliche Ausfallschritte', 'Beine', { adduktoren: 1, quad: .8, gesaess: .6 }],
+  ['Pistol Squats (mit Halt)', 'Beine', { quad: 1, gesaess: .8, bauch: .3 }], ['Einbeiniges Kreuzheben ohne Gewicht', 'Beine', { beinbeuger: 1, gesaess: .8, unterruecken: .4 }],
+  ['Wadenheben einbeinig', 'Beine', { waden: 1 }], ['Beincurls mit Socken (gleitend)', 'Beine', { beinbeuger: 1, gesaess: .5 }],
+  /* Po */
+  ['Einbeinige Glute Bridge', 'Po', { gesaess: 1, beinbeuger: .5 }], ['Donkey Kicks', 'Po', { gesaess: 1, beinbeuger: .3 }],
+  ['Fire Hydrants', 'Po', { abduktoren: 1, gesaess: .7 }], ['Clamshells', 'Po', { abduktoren: 1, gesaess: .6 }], ['Curtsy Lunges', 'Po', { gesaess: 1, quad: .8, adduktoren: .4 }],
+  /* Bauch */
+  ['Sit-ups', 'Bauch', { bauch: 1, seitbauch: .3 }], ['Beinheben liegend', 'Bauch', { bauch: 1, seitbauch: .3 }], ['Flutter Kicks', 'Bauch', { bauch: 1, quad: .3 }],
+  ['Reverse Crunches', 'Bauch', { bauch: 1 }], ['V-Ups', 'Bauch', { bauch: 1, seitbauch: .4 }], ['Heel Taps', 'Bauch', { seitbauch: 1, bauch: .5 }],
+  ['Seitstütz mit Hüftheben', 'Bauch', { seitbauch: 1, bauch: .4, abduktoren: .3 }],
+  /* Ausdauer */
+  ['Hampelmann', 'Ausdauer', { waden: .6, schulter: .4, quad: .4 }], ['Kniehebelauf (High Knees)', 'Ausdauer', { quad: .6, bauch: .4, waden: .5 }],
+  ['Skater-Sprünge', 'Ausdauer', { quad: .7, gesaess: .7, waden: .4 }], ['Schattenboxen', 'Ausdauer', { schulter: .7, bauch: .4, waden: .3 }], ['Hocksprünge', 'Ausdauer', { quad: .8, waden: .6, bauch: .4 }]
+];
+ZH_UEB.forEach(u => { if (!UEB_MAP.has(u[0].toLowerCase())) { UEB.push(u); UEB_MAP.set(u[0].toLowerCase(), u); } });
+/* Alles, was ohne Geräte geht (neue plus schon vorhandene Übungen) */
+const ZH_OHNE = new Set([...ZH_UEB.map(u => u[0]), 'Liegestütze', 'Plank', 'Seitstütz', 'Crunches', 'Fahrrad-Crunches', 'Mountain Climbers', 'Russian Twist', 'Dead Bug', 'Hollow Hold',
+  'Glute Bridge', 'Frog Pumps', 'Seitliches Beinheben', 'Burpees', 'Sissy Squats', 'Ausfallschritte', 'Walking Lunges', 'Bulgarian Split Squats', 'Step-ups', 'Wadenheben stehend', 'Nordic Curls']);
+const uebZuhause = n => ZH_OHNE.has(n);
+
+/* ----- Figuren ohne Hanteln ----- */
+const PKM = '<path class="pk-matte" d="M4 42h40v1.6H4z"/>';
+const zhVier = (o = {}) => Object.assign({ x: 16, y: 34.3, t: 90, fx: 8.5, fy: 42.3, Fx: 9, Fy: 42.3, hx: 27, hy: 42.2, Hx: 26.6, Hy: 42.2 }, o);
+Object.assign(PK_UEBT, {
+  zhKniebeuge: (e, o = {}) => {
+    if (o.wand) return { d: 2.4, p: [pkSitz({ x: 19, y: 33, t: 180, fx: 28, Fx: 27.6, a: 4, b: 4, A: 2, B: 2 }), pkSitz({ x: 19, y: 33.4, t: 180, fx: 28, Fx: 27.6, a: 4, b: 4, A: 2, B: 2 })], bg: PKS + '<path class="pk-ge" d="M16.6 43.6V8"/>' };
+    if (o.sumo) return { d: 1.8, vorne: 1, p: [{ x: 24, y: 27, t: 180, fx: 33, fy: 42.3, Fx: 15, Fy: 42.3, hx: 26, hy: 18, Hx: 22, Hy: 18 }, { x: 24, y: 33, t: 180, fx: 33, fy: 42.3, Fx: 15, Fy: 42.3, ks: 1, hx: 26, hy: 24, Hx: 22, Hy: 24 }], bg: PKS };
+    const hoch = o.sprung ? { y: 23.4, fy: 38.6, Fy: 38.6 } : {};
+    return { d: o.sprung ? 1.2 : 1.8, p: [pkSteh({ x: 21.4, a: 90, b: 90, A: 88, B: 88, ...hoch }), pkSteh({ x: 16, y: 35, t: 145, a: 80, b: 80, A: 78, B: 78 })], bg: PKS };
+  },
+  zhAusfall: (e, o = {}) => { const d = PK_UEBT.ausfall('', o); return { ...d, g: [] }; },
+  zhKreuz: () => { const d = PK_UEBT.kreuzheben('', { rdl: 1 }); return { ...d, p: [Object.assign({}, d.p[0], { Fx: 10, Fy: 34 }), d.p[1]], g: [] }; },
+  zhWade: () => { const d = PK_UEBT.wade('', {}); return { ...d, g: d.g.slice(0, 2) }; },
+  zhArme: () => ({ d: .8, vorne: 1, p: [pkSt({ x: 24, a: 88, b: 88, A: -88, B: -88 }), pkSt({ x: 24, a: 100, b: 100, A: -100, B: -100 })], bg: PKS }),
+  zhVier: (e, o = {}) => {
+    const w = o.wie, p1 = w === 'donkey' ? zhVier({ fx: 9, fy: 25.6 }) : w === 'bird' ? zhVier({ fx: 1.6, fy: 33, hx: 34, hy: 34.6, Hx: 26.6, Hy: 42.2 }) : zhVier({ fx: 12, fy: 31, vorne: 1 });
+    return { d: 1.6, p: [zhVier(), p1], bg: PKS + PKM };
+  },
+  zhTisch: () => ({ d: 1.6, p: [{ x: 22, y: 38.4, t: 90, fx: 6, fy: 42.3, Fx: 6.5, Fy: 42.3, hx: 32, hy: 22.6, Hx: 31.6, Hy: 22.8 }, { x: 22, y: 31.4, t: 72, fx: 6, fy: 42.3, Fx: 6.5, Fy: 42.3, hx: 32, hy: 22.6, Hx: 31.6, Hy: 22.8 }],
+    bg: PKS + '<path class="pk-gf" d="M26 21h20v2.2H26z"/><path class="pk-g2" d="M43 23.2V43.6"/>' }),
+  zhPike: (e, o = {}) => o.wand
+    ? { d: 2, p: [{ x: 26, y: 18, t: 0, fx: 28, fy: 4, Fx: 27.6, Fy: 4.4, hx: 24, hy: 42.2, Hx: 23.6, Hy: 42.2 }, { x: 26, y: 20, t: 0, fx: 28, fy: 6, Fx: 27.6, Fy: 6.4, hx: 24, hy: 42.2, Hx: 23.6, Hy: 42.2 }], bg: PKS + '<path class="pk-ge" d="M30.6 43.6V2"/>' }
+    : { d: 1.6, p: [{ x: 19, y: 25, t: 40, fx: 9, fy: 42.3, Fx: 9.5, Fy: 42.3, hx: 30, hy: 42.2, Hx: 29.6, Hy: 42.2 }, { x: 19, y: 27, t: 25, fx: 9, fy: 42.3, Fx: 9.5, Fy: 42.3, hx: 30, hy: 42.2, Hx: 29.6, Hy: 42.2 }], bg: PKS + PKM },
+  zhSuperman: () => ({ d: 1.8, p: [{ x: 22, y: 40.6, t: 90, fx: 8, fy: 42, Fx: 8.4, Fy: 42.2, a: 175, b: 175, A: 173, B: 173 }, { x: 22, y: 40.6, t: 78, fx: 8, fy: 38.4, Fx: 8.4, Fy: 38.6, a: 165, b: 165, A: 163, B: 163 }], bg: PKS + PKM }),
+  zhBeinheben: (e, o = {}) => ({ d: o.flatter ? .6 : 1.6, p: [{ x: 26, y: 40.6, t: -90, fx: 41, fy: o.flatter ? 37 : 42, Fx: 40.6, Fy: o.flatter ? 39 : 42.2, hx: 16, hy: 42.2, Hx: 16.4, Hy: 42.2 },
+    { x: 26, y: 40.6, t: -90, fx: o.flatter ? 41 : 28, fy: o.flatter ? 39 : 26, Fx: o.flatter ? 40.6 : 28.6, Fy: o.flatter ? 36.6 : 26.2, hx: 16, hy: 42.2, Hx: 16.4, Hy: 42.2 }], bg: PKS + PKM }),
+  zhCurl: () => ({ d: 2, p: [pkSteh({ fx: 26, Fx: 21, hx: 25, hy: 22, Hx: 24.6, Hy: 22.2 }), pkSteh({ fx: 26, Fx: 21, hx: 25, hy: 21.4, Hx: 24.6, Hy: 21.6 })], bg: PKS,
+    g: [PKG.ln(J => pkLinie(J.W1, [26, 37]), 'pk-seil2'), PKG.ln(J => `M23.4 37h5`, 'pk-seil2')] })
+});
+PK_UEB_REGELN.unshift(
+  [/handflächen-drücken/i, 'svend', ''], [/stuhl-dips/i, 'dips', ''], [/pike/i, 'zhPike', ''], [/handstand/i, 'zhPike', '', () => ({ wand: 1 })],
+  [/rudern unter dem tisch/i, 'zhTisch', ''], [/superman|snow angel|y-t-w/i, 'zhSuperman', ''], [/handtuch-latz/i, 'zhArme', ''], [/handtuch-curl/i, 'zhCurl', ''],
+  [/bird dog/i, 'zhVier', '', () => ({ wie: 'bird' })], [/donkey/i, 'zhVier', '', () => ({ wie: 'donkey' })], [/fire hydrant/i, 'zhVier', '', () => ({ wie: 'hydrant' })],
+  [/armkreisen/i, 'zhArme', ''], [/shoulder tap|up-down plank/i, 'plank', ''],
+  [/wandsitz|wall sit/i, 'zhKniebeuge', '', () => ({ wand: 1 })], [/sumo-kniebeugen ohne/i, 'zhKniebeuge', '', () => ({ sumo: 1 })], [/sprungkniebeug/i, 'zhKniebeuge', '', () => ({ sprung: 1 })],
+  [/kniebeugen ohne|pistol/i, 'zhKniebeuge', ''], [/rückwärts-ausfall|seitliche ausfall|curtsy/i, 'zhAusfall', ''], [/einbeiniges kreuzheben/i, 'zhKreuz', ''],
+  [/wadenheben einbeinig/i, 'zhWade', ''], [/beincurls mit socken|einbeinige glute/i, 'hipthrust', '', () => ({ bridge: 1 })], [/clamshell/i, 'beinseit', ''],
+  [/flutter/i, 'zhBeinheben', '', () => ({ flatter: 1 })], [/beinheben liegend|reverse crunch/i, 'zhBeinheben', ''], [/v-ups/i, 'hollow', ''], [/heel tap/i, 'crunch', ''], [/seitstütz mit/i, 'seitstuetz', ''],
+  [/hampelmann/i, 'S:aerobic'], [/kniehebelauf|high knees/i, 'S:laufen'], [/skater|hocksprung|hocksprünge/i, 'S:hiit'], [/schattenbox/i, 'S:boxen']
+);
+
+/* ----- Fertige Zuhause-Pläne ----- */
+const ZH_PLAENE = [
+  { name: 'Zuhause Ganzkörper', focus: 'Ohne Geräte · alle Muskeln', color: '#12a594', ex: [['Kniebeugen ohne Gewicht', 3, 15], ['Liegestütze', 3, 10], ['Rudern unter dem Tisch', 3, 10], ['Rückwärts-Ausfallschritte', 3, 10], ['Pike-Liegestütze', 3, 8], ['Glute Bridge', 3, 15], ['Plank', 3, 40]] },
+  { name: 'Zuhause Oberkörper', focus: 'Brust · Rücken · Schultern · Arme', color: '#3e63dd', ex: [['Liegestütze', 3, 12], ['Superman', 3, 12], ['Pike-Liegestütze', 3, 8], ['Stuhl-Dips', 3, 12], ['Reverse Snow Angels', 3, 12], ['Diamant-Liegestütze', 3, 8], ['Plank Shoulder Taps', 3, 20]] },
+  { name: 'Zuhause Beine & Po', focus: 'Beine · Po · Waden', color: '#e93d82', ex: [['Kniebeugen ohne Gewicht', 4, 20], ['Bulgarian Split Squats', 3, 10], ['Einbeinige Glute Bridge', 3, 12], ['Seitliche Ausfallschritte', 3, 10], ['Donkey Kicks', 3, 15], ['Wandsitzen (Wall Sit)', 3, 45], ['Wadenheben einbeinig', 3, 15]] },
+  { name: 'Zuhause Bauch & Cardio', focus: '20 Minuten · Bauch und Ausdauer', color: '#f5a524', ex: [['Hampelmann', 3, 40], ['Crunches', 3, 15], ['Mountain Climbers', 3, 30], ['Beinheben liegend', 3, 12], ['Russian Twist', 3, 20], ['Burpees', 3, 10], ['Seitstütz', 3, 30]] }
+];
+const zhFehlend = () => ZH_PLAENE.filter(p => !S.templates.some(t => t.name === p.name));
+ACT.zhPlaene = () => {
+  const neu = zhFehlend(); if (!neu.length) return toast('Die Zuhause-Pläne sind schon da');
+  neu.forEach(p => S.templates.push({ id: uid(), name: p.name, focus: p.focus, color: p.color, ex: p.ex.map(([name, sets, reps]) => ({ name, sets, reps, kg: '' })) }));
+  save(); render(); toast(neu.length + ' Zuhause-Pläne angelegt');
+};
+ACT.zhListe = () => {
+  const L = UEB.filter(u => uebZuhause(u[0]));
+  modal('🏠 Zuhause ohne Geräte', `<div class="sub" style="margin-bottom:8px">${L.length} Übungen nur mit dem eigenen Körper. Ein Stuhl, Sofa, Tisch oder Handtuch reicht. Bei Halteübungen wie Plank oder Wandsitzen zählt die Zahl als Sekunden.</div>
+    ${UEB_KAT.map(k => { const g = L.filter(u => u[1] === k); return g.length ? `<h3 class="zh-h">${k} <span>${g.length}</span></h3><div class="sp-ul wahl">${g.map(u => `<div class="ub">${uebIcon(u[0])}<div class="ub-t"><span>${esc(u[0])}</span><em>${Object.entries(u[2]).filter(([, w]) => w >= 1).map(([m]) => MUSKEL[m].replace(/ \(.*\)/, '')).join(', ')}</em></div></div>`).join('')}</div>` : ''; }).join('')}`, null);
+};
+const _zhGym = SPO.gym;
+SPO.gym = () => {
+  const h = _zhGym(), f = zhFehlend().length, n = UEB.filter(u => uebZuhause(u[0])).length;
+  const k = `<div class="card zh-k"><div class="row" style="gap:12px;align-items:center"><span class="zh-ic">🏠</span><div class="grow" style="min-width:0"><h2 style="margin:0">Zuhause trainieren</h2><div class="sub">${n} Übungen ohne Geräte und Hanteln, für jeden Muskel</div></div></div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm sec" data-act="zhListe">Übungen ansehen</button>${f ? `<button class="btn sm" data-act="zhPlaene">${f === ZH_PLAENE.length ? '4 fertige Pläne anlegen' : f + ' Pläne ergänzen'}</button>` : ''}</div></div>`;
+  const i = h.indexOf('<div class="card"><div class="row sb"><h2 style="margin:0">Welcher Muskel?');
+  return i < 0 ? h + k : h.slice(0, i) + k + h.slice(i);
+};
+
+/* ---------- Muskelbild auch als Frau, Linien und Licht in Pink (Toms Wunsch 28.11.) ----------
+   Die Figur wird aus der Männer-Figur abgeleitet: schmalere Schultern, Taille, breitere Hüften, dazu Haare. */
+const KBF_STUETZ = [[0, 1], [17, 1], [24, .86], [34, .87], [46, .88], [58, .82], [68, .86], [80, 1.1], [92, 1.13], [104, 1.08], [125, 1], [190, .96]];
+function kbfFaktor(y) {
+  for (let i = 1; i < KBF_STUETZ.length; i++) { const [y1, f1] = KBF_STUETZ[i]; if (y <= y1) { const [y0, f0] = KBF_STUETZ[i - 1]; return f0 + (f1 - f0) * (y - y0) / (y1 - y0 || 1); } }
+  return KBF_STUETZ[KBF_STUETZ.length - 1][1];
+}
+const kbfP = (x, y) => [50 + (x - 50) * kbfFaktor(y), y];
+const kbfR = v => Math.round(v * 100) / 100;
+/* SVG-Pfad lesen (M L H V C S Z, absolut und relativ) und jeden Punkt verschieben */
+function kbfPfad(d) {
+  const t = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || []; let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, lc = null; const out = [];
+  const n = () => parseFloat(t[i++]), pt = (a, b) => kbfP(a, b).map(kbfR).join(' ');
+  while (i < t.length) {
+    if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    if (C === 'Z') { out.push('Z'); x = sx; y = sy; lc = null; continue; }
+    if (C === 'M') { const a = n() + (rel ? x : 0), b = n() + (rel ? y : 0); x = sx = a; y = sy = b; out.push('M' + pt(x, y)); cmd = rel ? 'l' : 'L'; lc = null; continue; }
+    if (C === 'L') { x = n() + (rel ? x : 0); y = n() + (rel ? y : 0); out.push('L' + pt(x, y)); lc = null; continue; }
+    if (C === 'H') { x = n() + (rel ? x : 0); out.push('L' + pt(x, y)); lc = null; continue; }
+    if (C === 'V') { y = n() + (rel ? y : 0); out.push('L' + pt(x, y)); lc = null; continue; }
+    if (C === 'C' || C === 'S') {
+      let x1, y1; if (C === 'C') { x1 = n() + (rel ? x : 0); y1 = n() + (rel ? y : 0); } else { x1 = lc ? 2 * x - lc[0] : x; y1 = lc ? 2 * y - lc[1] : y; }
+      const x2 = n() + (rel ? x : 0), y2 = n() + (rel ? y : 0), ex = n() + (rel ? x : 0), ey = n() + (rel ? y : 0);
+      out.push('C' + pt(x1, y1) + ' ' + pt(x2, y2) + ' ' + pt(ex, ey)); lc = [x2, y2]; x = ex; y = ey; continue;
+    }
+    i++; /* unbekannt: überspringen */
+  }
+  return out.join('');
+}
+const kbfSvg = s => s.replace(/ d="([^"]+)"/g, (m, d) => ` d="${kbfPfad(d)}"`);
+/* Haare als ein Stück (keine Naht in der Mitte), Gesicht mit Augen und Mund, Brust betont */
+const KBF_HAAR = '<path class="kb-haar" d="M50 1.8C44.2 1.8 41.2 5.4 41.4 10.6L41.6 17.4C41.7 20.4 40.6 22.8 38.8 24.4C41.8 25 44.6 24.2 46.2 22.2L45.4 13.6C45.6 10.4 47.2 8.2 50 7.6C52.8 8.2 54.4 10.4 54.6 13.6L53.8 22.2C55.4 24.2 58.2 25 61.2 24.4C59.4 22.8 58.3 20.4 58.4 17.4L58.6 10.6C58.8 5.4 55.8 1.8 50 1.8z"/>';
+const KBF_HAAR_H = '<path class="kb-haar" d="M50 1.8C44.2 1.8 41.2 5.4 41.4 10.6L41.6 17.4C41.7 20.4 40.6 22.8 38.8 24.4C42.4 25.6 46.4 25.8 50 25.8C53.6 25.8 57.6 25.6 61.2 24.4C59.4 22.8 58.3 20.4 58.4 17.4L58.6 10.6C58.8 5.4 55.8 1.8 50 1.8z"/>';
+const KBF_GESICHT = '<path class="kb-ges" d="M46.4 12.2Q47.6 11.4 48.6 12.2M51.4 12.2Q52.4 11.4 53.6 12.2M48.4 16.6Q50 17.8 51.6 16.6"/>';
+const KBF_BRUST = '<path class="kb-brust" d="M37.6 36.6C36 41.6 38.8 46.8 43.8 47C46.8 47.1 49 45.2 49.6 42.6"/><path class="kb-brust" d="M62.4 36.6C64 41.6 61.2 46.8 56.2 47C53.2 47.1 51 45.2 50.4 42.6"/>';
+let KBF_SIL = null, KBF_VORNE = null, KBF_HINTEN = null;
+function kbfDaten() {
+  if (!KBF_SIL) { KBF_SIL = kbfSvg(KB_SIL); KBF_VORNE = KB_VORNE.map(([id, s]) => [id, kbfSvg(s)]); KBF_HINTEN = KB_HINTEN.map(([id, s]) => [id, kbfSvg(s)]); }
+  return { sil: KBF_SIL, vorne: KBF_VORNE, hinten: KBF_HINTEN };
+}
+function kbFrau() { const s = S.settings.kbSex; if (s === 'w' || s === 'm') return s === 'w'; try { return typeof bdProfil === 'function' && bdProfil().sex === 'w'; } catch (e) { return false; } }
+const _kbFigurM = kbFigur;
+kbFigur = function (teile, werte, sel, titel) {
+  if (!kbFrau()) return _kbFigurM(teile, werte, sel, titel);
+  const D = kbfDaten(), hinten = teile === KB_HINTEN, T = hinten ? D.hinten : D.vorne;
+  const mx = Math.max(.001, ...Object.values(werte || {})), f = id => { const v = (werte || {})[id] || 0; if (!v) return ''; const t = Math.min(1, v / mx); return `style="--k:${(.18 + t * .82).toFixed(2)}"`; };
+  const ms = T.map(([id, d]) => `<g class="kb-m${(werte || {})[id] ? ' an' : ''}${sel === id ? ' sel' : ''}" data-act="kbMuskel" data-m="${id}" ${f(id)}>${d}</g>`).join('');
+  const sp = s => `${s}<g transform="translate(100 0) scale(-1 1)">${s}</g>`, extra = hinten ? KBF_HAAR_H : KBF_HAAR + KBF_GESICHT + KBF_BRUST;
+  return `<div class="kb-fig"><svg viewBox="16 3 68 184" preserveAspectRatio="xMidYMid meet"><g class="kb-sil">${sp(D.sil)}</g><clipPath id="kbcw"><rect x="0" y="0" width="49.700" height="200"/></clipPath><g class="kb-kontur"><g clip-path="url(#kbcw)">${D.sil}</g><g transform="translate(100 0) scale(-1 1)"><g clip-path="url(#kbcw)">${D.sil}</g></g></g>${sp(ms)}<g class="kb-fx">${extra}</g></svg><span>${titel}</span></div>`;
+};
+const _kbBildM = kbBild;
+kbBild = function (werte, ctx, opt = {}) {
+  const h = _kbBildM(werte, ctx, opt), w = kbFrau(), knopf = ctx === 'wahl' ? '' : `<button type="button" class="kb-sex" data-act="kbSex" aria-label="Figur wechseln">${w ? '♀ Frau' : '♂ Mann'}</button>`;
+  return h.replace(/<div class="kb" data-ctx="([^"]*)">/, (m, c) => `<div class="kb${w ? ' w' : ''}" data-ctx="${c}">${knopf}`);
+};
+ACT.kbSex = () => { S.settings.kbSex = kbFrau() ? 'm' : 'w'; save(); render(); };
 
 /* ---------- Verlauf (Fitness): Sportarten-Auswahl, Zeitraum Woche/Monat/Jahr/Seit Beginn,
    Diagramm mit wählbarer Kennzahl, „Zuletzt“ groß, Monatskacheln mit Punkten und Monatskalender ---------- */
@@ -21635,7 +21817,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 156;
+const APP_V = 157;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
