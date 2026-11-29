@@ -4741,8 +4741,12 @@ function dayWork(date, alle) {
   const plan = s.extra ? 0 : spanH(shiftSpan(date, s, false));
   let ist = spanH(shiftSpan(date, s, true));
   if (s.anr !== undefined && s.anr !== '') { const x = String(s.anr).replace(',', '.'), h = x.includes(':') ? +x.split(':')[0] + (+x.split(':')[1] || 0) / 60 : +x; if (!isNaN(h)) ist = h; }
-  return { plan, ist, over: ist - plan };
+  /* Schultag: nie Minus, nur Plus wenn es länger dauert (außer mit Dienstausgleich) */
+  let over = ist - plan; if (over < 0 && schulTagOhneDA(date, s)) over = 0;
+  return { plan, ist, over };
 }
+function stSchule(t) { return !!t && (/^SC/i.test(t.code || '') || /schul|lehrgang|seminar/i.test(t.name || '')); }
+function schulTagOhneDA(d, s) { s = s || S.shifts[d]; if (!s || s.extra) return false; const a = S.abs[d]; if (a && a.type === 'Z') return false; return stSchule(typeof stype === 'function' ? stype(s.type) : null); }
 function duzFor(date) { // Minuten je DUZ-Kategorie
   const r = { nacht: 0, samstag: 0, sonntag: 0, feiertag: 0 };
   const s = S.shifts[date]; if (!s || _neben(s)) return r;
@@ -4807,6 +4811,7 @@ function otTag(d) {
   const w = s ? dayWork(d) : { plan: 0, ist: 0 }, ist = (s ? (s.ma ? w.plan : w.ist) : 0) + (typeof schulIst === 'function' ? schulIst(d) : 0), soll = sollTag(d);
   if (a && a.type === 'Z') { if (a.ma) return ist - soll + Math.max(0, soll - ist); const da = daStunden(d); return s ? Math.max(0, ist - da) - soll : -da; }
   if (a && ABS[a.type]) return Math.max(ist, soll) - soll;
+  if (s && schulTagOhneDA(d, s)) return Math.max(ist, soll) - soll;
   return ist - soll;
 }
 /* Ab wann gerechnet wird: Tag nach dem übernommenen Stand, sonst ab dem ersten eingetragenen Tag. Gerechnet wird höchstens bis heute */
@@ -12674,9 +12679,26 @@ function bfReparatur3() {
 function bfOtTag(d) {
   const m = d.slice(0, 7), f = bfFest(m); if (!f) return null;
   const x = f.tage[d], ges = x ? bfZeit(x.ges) || 0 : 0, a = sollAuto(m), b = sollBasis(d);
-  if (a > 0) return ges - b * f.ind / a;
+  if (a > 0) { const v = bfSollVerteilung(m, f, a); if (v) return ges - (v[d] || 0); return ges - b * f.ind / a; }
   /* Monat ohne Werktage-Soll: das Soll auf den ersten Tag legen */
   return ges - (d.slice(8) === '01' ? f.ind : 0);
+}
+/* Monats-Soll auf die Tage verteilen: Schultage bekommen höchstens ihre eigenen Stunden als Soll (kein Minus, Plus wenn länger),
+   der Rest des Solls verteilt sich auf die übrigen Werktage. Die Monatssumme bleibt genau wie auf dem Blatt. */
+function bfSollVerteilung(m, f, a) {
+  const [y, mo] = m.split('-').map(Number), n = dim(y, mo), v = {}, rest = []; let sch = 0, bRest = 0;
+  for (let i = 1; i <= n; i++) { const d = `${m}-${pad(i)}`, b = sollBasis(d); if (!b) continue; const share = b * f.ind / a;
+    if (typeof schulTagOhneDA === 'function' && schulTagOhneDA(d)) { const x = f.tage[d], g = x ? bfZeit(x.ges) || 0 : 0; v[d] = Math.min(g, share); sch += v[d]; }
+    else { rest.push([d, b]); bRest += b; } }
+  if (!sch) return null;
+  let r = f.ind - sch;
+  if (bRest) { for (const [d, b] of rest) v[d] = r * b / bRest; return v; }
+  /* nur Schultage im Monat: den Rest zuerst auf längere Schultage legen (deren Plus wird kleiner), dann gleichmäßig */
+  const ueber = []; let cap = 0;
+  for (const d in v) { const x = f.tage[d], g = x ? bfZeit(x.ges) || 0 : 0, e = g - v[d]; if (e > 0) { ueber.push([d, e]); cap += e; } }
+  if (r > 0 && cap > 0) { const t = Math.min(r, cap); for (const [d, e] of ueber) v[d] += t * e / cap; r -= t; }
+  if (Math.abs(r) > 1e-9) { const ds = Object.keys(v); for (const d of ds) v[d] += r / ds.length; }
+  return v;
 }
 /* Einlegeblatt aus dem verbindlichen Monat */
 function bfBericht(m) {
@@ -21873,7 +21895,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 159;
+const APP_V = 160;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
