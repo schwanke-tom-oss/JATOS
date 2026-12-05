@@ -22614,7 +22614,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 163;
+const APP_V = 164;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -22628,7 +22628,7 @@ ACT.appUpdate = async (d, el) => {
   const v = (reg.installing || reg.waiting) ? await gefunden : 0; knopf();
   if (!v || v <= APP_V) { toast(`Kein Update da. Du hast die neueste Version (${APP_V}).`); return; }
   /* 2. Fragen */
-  if (!await ask(`Update gefunden: Version ${v} (du hast ${APP_V}).\n\nMöchtest du es jetzt installieren? Deine Daten bleiben erhalten.`, 'Installieren')) return;
+  if (!(d && d.direkt) && !await ask(`Update gefunden: Version ${v} (du hast ${APP_V}).\n\nMöchtest du es jetzt installieren? Deine Daten bleiben erhalten.`, 'Installieren')) return;
   /* 3. Mit Freigabe laden und installieren */
   knopf('Wird geladen …'); await updFreigabe(Date.now());
   try { await reg.update(); } catch (e) { await updFreigabe(null); knopf(); toast('Laden hat nicht geklappt. Bitte noch einmal versuchen.'); return; }
@@ -22638,9 +22638,28 @@ ACT.appUpdate = async (d, el) => {
   if (!neu || neu.state !== 'activated') { toast('Das Update hat nicht geklappt. Bitte noch einmal versuchen.'); return; }
   toast('Update installiert, die App startet neu …'); setTimeout(() => location.reload(), 1200);
 };
+/* Beim Start nachsehen (Roadmap 21, Toms Wunsch 05.12.2026: immer, auch im Modus 100 % offline).
+   Raus geht nur die Abfrage der Datei sw.js bei der eigenen App-Seite, keine Daten. Gibt es kein Update, kommt keine Meldung.
+   Installiert wird nur nach deinem Ja */
+let _updStart = 0;
+async function updBeimStart() {
+  if (_updStart++) return;
+  try {
+    if (!('serviceWorker' in navigator) || !navigator.onLine) return;
+    const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return;
+    await updFreigabe(null);
+    const gefunden = new Promise(res => { const h = e => { if (e.data && e.data.neu) { navigator.serviceWorker.removeEventListener('message', h); res(e.data.neu); } }; navigator.serviceWorker.addEventListener('message', h); setTimeout(() => res(0), 10000); });
+    await reg.update();
+    const v = (reg.installing || reg.waiting) ? await gefunden : 0;
+    if (!v || v <= APP_V) return;
+    if (!await ask(`🦢 Es gibt ein Update: Version ${v} (du hast ${APP_V}).\n\nMöchtest du es jetzt installieren? Deine Daten bleiben erhalten.`, 'Installieren')) return;
+    ACT.appUpdate({ direkt: 1 }, null);
+  } catch (e) { }
+}
+setTimeout(updBeimStart, 4000);
 function updEinstHtml() {
   return `<h3>⬇️ App-Updates</h3><div class="row sb" style="gap:10px;align-items:center;margin-bottom:6px"><span>Version ${APP_V}</span><button type="button" class="btn sm sec" data-act="appUpdate">Nach Update suchen</button></div>
-    <div class="sub" style="margin-bottom:12px">Tippe hier, um nachzusehen. Gibt es ein Update, fragt die App dich, ob du es willst. Ohne dein Ja lädt sie nichts herunter und ändert sich nicht. Dafür kurz Internet einschalten.</div>`;
+    <div class="sub" style="margin-bottom:12px">Die App schaut bei jedem Start kurz nach, ob es ein Update gibt (nur die Versionsnummer, keine Daten). Gibt es eins, fragt sie dich. Ohne dein Ja lädt sie nichts herunter und ändert sich nicht. Hier kannst du auch selbst nachsehen.</div>`;
 }
 function kursEinstHtml() {
   const s = S.settings, on = kursOnline(), z = kursZaehler();
