@@ -3332,6 +3332,17 @@ html.g2-ruhig .fm3{transition:opacity .3s;transform:translate(-50%,0)}
 .fm3-t em{font-style:normal;font-size:12px;color:rgba(255,255,255,.7);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fm3-t em b{font-size:12px}
 .fm3-t em .pos{color:#5dff9f}.fm3-t em .neg{color:#ff8098}
+/* Update-Meldung (05.12.2026), baut auf .fm3 auf */
+.fm3.upd3{--fc:#7ad7ff;pointer-events:auto;flex-wrap:wrap}
+.upd3 .fm3-t em{white-space:normal}
+.upd3-k{display:flex;gap:8px;flex:none;flex-direction:column}
+.upd3-k button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#06131c;background:var(--fc);box-shadow:0 0 18px color-mix(in srgb,var(--fc) 45%,transparent)}
+.upd3-k .upd3-nein{color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);box-shadow:none}
+.upd3.da .fm3-ico svg{animation:wr3Linie .9s ease-out .35s both,upd3Hupf 1.6s ease-in-out 1.3s infinite}
+@keyframes upd3Hupf{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+.upd3.laed::after{content:"";position:absolute;left:16px;right:16px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--fc),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:upd3Lade 1.1s linear infinite}
+@keyframes upd3Lade{from{background-position:-50% 0}to{background-position:150% 0}}
+html.g2-ruhig .upd3 .fm3-ico svg,html.g2-ruhig .upd3.laed::after{animation:none}
 .fm3-pct{flex:none;padding:5px 9px;border-radius:999px;font-size:13px;font-weight:700;color:var(--fc);background:color-mix(in srgb,var(--fc) 16%,transparent)}
 .wr3 .wr3-h{font-size:28px;margin:0;color:#fff}
 .wr3 .wr3-h b{font-size:48px}
@@ -22614,7 +22625,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 165;
+const APP_V = 166;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -22652,11 +22663,24 @@ async function updBeimStart() {
     await reg.update();
     const v = (reg.installing || reg.waiting) ? await gefunden : 0;
     if (!v || v <= APP_V) return;
-    if (!await ask(`🦢 Es gibt ein Update: Version ${v} (du hast ${APP_V}).\n\nMöchtest du es jetzt installieren? Deine Daten bleiben erhalten.`, 'Installieren')) return;
-    ACT.appUpdate({ direkt: 1 }, null);
+    updBanner(v);
   } catch (e) { }
 }
 setTimeout(updBeimStart, 4000);
+/* Update-Meldung im Glas-Stil wie bei Finanzen: kommt von oben, bleibt bis du tippst (Toms Wunsch 05.12.2026) */
+function updBanner(v) {
+  if (document.querySelector('.upd3')) return;
+  const el = document.createElement('div'); el.className = 'fm3 upd3'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'Update verfügbar');
+  el.innerHTML = `<span class="fm3-ico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+    <span class="fm3-t"><small>Update verfügbar</small><b class="num">Version ${v}</b><em>Du hast ${APP_V}. Deine Daten bleiben erhalten.</em></span>
+    <span class="upd3-k"><button type="button" class="upd3-ja">Installieren</button><button type="button" class="upd3-nein">Später</button></span>`;
+  document.body.appendChild(el);
+  const weg = () => { el.classList.remove('da'); el.classList.add('weg'); setTimeout(() => el.remove(), 600); };
+  el.querySelector('.upd3-nein').onclick = weg;
+  el.querySelector('.upd3-ja').onclick = () => { el.classList.add('laed'); el.querySelector('small').textContent = 'Update wird geladen …'; el.querySelector('em').textContent = 'Gleich startet JATOS neu.'; el.querySelector('.upd3-k').remove(); setTimeout(weg, 2500); ACT.appUpdate({ direkt: 1 }, null); };
+  let y0 = null; el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true }); el.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY < y0 - 30) weg(); y0 = null; });
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('da')));
+}
 function updEinstHtml() {
   return `<h3>⬇️ App-Updates</h3><div class="row sb" style="gap:10px;align-items:center;margin-bottom:6px"><span>Version ${APP_V}</span><button type="button" class="btn sm sec" data-act="appUpdate">Nach Update suchen</button></div>
     <div class="sub" style="margin-bottom:12px">Die App schaut bei jedem Start kurz nach, ob es ein Update gibt (nur die Versionsnummer, keine Daten). Gibt es eins, fragt sie dich. Ohne dein Ja lädt sie nichts herunter und ändert sich nicht. Hier kannst du auch selbst nachsehen.</div>`;
