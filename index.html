@@ -4601,6 +4601,58 @@ html[data-wx-ph]:is([data-wx~=regen],[data-wx~=gewitter],[data-wx~=schnee],[data
 html.g2-ruhig #himmel .sw-cyg g{animation:none}
 html:not([data-wx-ph]) #himmel .sw-cyg{opacity:.6}
 
+/* ---------- Ruhe-Paket und Roadmap 23–31 (05.12.2026) ---------- */
+/* Glas-Meldungen: Sicherung, Was ist neu, Gelöscht */
+.rh-ban{--fc:#7ad7ff}
+.rh-ban.rh-neu{--fc:#ffd36b;align-items:flex-start}
+.rh-neu .fm3-t b{font-size:17px}
+.rh-neu-l{display:grid;gap:4px;margin-top:6px}
+.rh-neu-l span{position:relative;padding-left:12px;line-height:1.3}
+.rh-neu-l span::before{content:"";position:absolute;left:0;top:.5em;width:5px;height:5px;border-radius:50%;background:var(--fc)}
+.rh-neu .upd3-k,.rh-upd .upd3-k{flex-direction:row;width:100%;justify-content:flex-end;flex-wrap:wrap}
+.rh-ban:not(.rh-neu):not(.rh-upd) .upd3-k{flex-direction:row;width:100%;justify-content:flex-end}
+
+/* ≈ geschätzt */
+.rh-sch{all:unset;cursor:pointer;display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--tx2);border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+.rh-sch:focus-visible{outline:2px solid var(--acc)}
+
+/* Reiter anpassen */
+.rh-rl{display:grid;gap:6px}
+.rh-rz{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.rh-rz .chk{flex:1;margin:0}
+.rh-rz .chk .ti{width:18px;height:18px;vertical-align:-4px;margin-right:2px}
+.rh-rp{display:flex;gap:4px}
+.rh-rp .ibtn{width:32px;height:32px;font-size:12px}
+
+/* Arbeit: Zulagen-Rechnung zum Aufklappen, Mehrarbeit als Zeile */
+.rh-zl{margin-top:10px}
+.rh-zl>summary,.rh-leg>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--acc);padding:6px 0}
+.rh-zl>summary::-webkit-details-marker,.rh-leg>summary::-webkit-details-marker{display:none}
+.rh-zl>summary::after,.rh-leg>summary::after{content:" ›";display:inline-block;transition:transform .2s}
+.rh-zl[open]>summary::after,.rh-leg[open]>summary::after{transform:rotate(90deg)}
+.rh-ma{margin:-4px 2px 14px;font-size:12.5px}
+.rh-ma a{color:var(--acc)}
+
+/* Heute: Einwerfen kompakt */
+.rh-ein .ein-t .sub{font-size:12.5px}
+.rh-ein .ein-chips{margin-top:8px}
+
+/* Kalender ruhiger: freie Tage nur ein feiner Ring, kein Pulsieren, Legende zum Aufklappen */
+.tkk-tag.frei .tkk-nr,html.g2 .tkk-tag.frei .tkk-nr{box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 26%,transparent)}
+html.g2 .tkk-tag.frei:not(.fremd) .tkk-nr::after{display:none}
+.tkk-tag.frei.heute .tkk-nr,html.g2 .tkk-tag.frei.heute .tkk-nr{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tx) 70%,transparent)}
+.rh-leg{margin:2px 0 4px}
+.rh-leg>summary{font-size:12px;color:var(--tx2);font-weight:500}
+.rh-leg .tkk-leg{padding-top:4px}
+
+/* 28: Lesemodus „Klar“: gleiche Farben, weniger Schein, ruhigere Flächen hinter Text und Zahlen */
+html.rh-klar #app *{text-shadow:none!important}
+html.rh-klar.g2 #app .card,html.rh-klar.g2 #app .tile{background:rgba(13,16,26,.9)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px rgba(0,0,0,.35)!important}
+html.rh-klar.g2 #app .card::before,html.rh-klar.g2 #app .card::after,html.rh-klar.g2 #app .tile::before,html.rh-klar.g2 #app .tile::after{opacity:.25}
+html.rh-klar #app .num,html.rh-klar #app table,html.rh-klar #app .ev{filter:none!important}
+html.rh-klar #app table.t td,html.rh-klar #app table.t th{padding-top:7px;padding-bottom:7px}
+html.rh-klar .tkk-tag.arbeit{box-shadow:none!important}
+
 </style>
 </head>
 <body>
@@ -5232,7 +5284,7 @@ const g2Ruhig = () => !!S.settings.ruhig || matchMedia('(prefers-reduced-motion:
 /* Schaltet das Design ein oder aus und legt den Himmel hinter die Seite */
 function designAn() {
   const de = document.documentElement, an = g2();
-  de.classList.toggle('g2', an); de.classList.toggle('g2-ruhig', an && g2Ruhig()); de.dataset.tab = UI.tab;
+  de.classList.toggle('g2', an); de.classList.toggle('g2-ruhig', an && (g2Ruhig() || !!S.settings.klar)); de.classList.toggle('rh-klar', !!S.settings.klar); de.dataset.tab = UI.tab;
   if (an && !document.getElementById('himmel')) { const h = document.createElement('div'); h.id = 'himmel'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<i class="au a1"></i><i class="au a2"></i><i class="au a3"></i><i class="st s1"></i><i class="st s2"></i><i class="schnuppe"></i>'; document.body.prepend(h); }
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = an ? '#04060d' : '#0d0f14';
 }
@@ -5949,7 +6001,7 @@ function fbKarte(tr) {
     <div class="fb3-live" ${f.live ? '' : 'hidden'}><i></i><span>${f.live ? fbLiveText(f) : ''}</span></div>
     <div class="fb3-z"><span><em>Von</em><b>${esc(f.start)}</b></span><span class="fb3-m"><b class="num">${dec(km < 100 ? Math.round(km) : Math.round(km / 10) * 10, 0)} km</b><em>${ic} ${zeit}${halte > 0 ? ` · ${halte} ${halte === 1 ? 'Halt' : 'Halte'}` : ''}</em></span><span class="r"><em>Nach</em><b>${esc(f.ziel)}</b></span></div></div>`;
 }
-const fbLiveText = f => `${SEG_T[f.live.typ] ? SEG_T[f.live.typ][0] : ''} Jetzt ${f.live.halt ? 'in ' + esc(f.live.halt.nm) : 'unterwegs'} · ${Math.round(f.live.f * 100)} % · noch ${hmD(f.live.rest)} <small>laut Fahrplan</small>`;
+const fbLiveText = f => `${SEG_T[f.live.typ] ? SEG_T[f.live.typ][0] : ''} Jetzt ${f.live.halt ? 'in ' + esc(f.live.halt.nm) : 'unterwegs'} · ${Math.round(f.live.f * 100)} % · noch ${hmD(f.live.rest)} <small>≈ laut Fahrplan</small>`;
 function fbStart(neu) {
   const cv = document.getElementById('fb3'); if (!cv || cv._an) return; cv._an = true;
   const tr = S.trips.find(x => x.id === cv.dataset.id); let f = tr && fbDaten(tr); if (!f) return;
@@ -6423,6 +6475,8 @@ ACT.settings = () => {
     <h3>Darstellung</h3>
     <div class="typesw">${[['neu', '✦ Nachtglas (neu)'], ['klassisch', 'Klassisch']].map(([v, l]) => `<label><input type="radio" name="design" value="${v}" ${(s.design === 'klassisch' ? 'klassisch' : 'neu') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     ${fChk('bewegung', 'Bewegung und Animationen (Nachtglas)', !s.ruhig)}
+    ${fChk('klar', '🔎 Lesemodus „Klar“: Listen und Zahlen ruhiger, weniger Schein', !!s.klar)}
+    <button type="button" class="btn sec sm" data-act="reiterAnpassen" style="margin:0 0 12px">🗂️ Reiter anpassen</button>
     <div class="typesw">${[['oben', '⬆︎ Reiter oben'], ['unten', '⬇︎ Reiter unten']].map(([v, l]) => `<label><input type="radio" name="bar" value="${v}" ${(s.bar || 'oben') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     ${typeof berufEinstHtml === 'function' ? berufEinstHtml() : ''}<div ${typeof berufPolizei !== 'function' || berufPolizei() ? '' : 'hidden'}>${zlEinstHtml(s)}</div>
     <h3>🧙 JATOS</h3>
@@ -6437,13 +6491,13 @@ ACT.settings = () => {
     ${fSel('scW', 'Himmel ansehen: Wetter', [['', 'wie jetzt'], ['sonne', 'Klar'], ['wolkig', 'Bewölkt'], ['regen', 'Regen'], ['gewitter', 'Gewitter'], ['schnee', 'Schnee'], ['nebel', 'Nebel'], ['regenbogen', 'Regenbogen']], UI.sceneOverride && UI.sceneOverride.wetter || '')}
     ${typeof undoEinstHtml === 'function' ? undoEinstHtml() : ''}${kursEinstHtml()}
     <h3>Daten</h3>
-    <div class="sub" style="margin-bottom:8px">Alle Daten liegen nur auf diesem Gerät. Zum Übertragen auf ein anderes Gerät: Sichern, Datei per AirDrop/WhatsApp schicken und dort importieren.</div>
-    <div class="row wrap"><button type="button" class="btn sec sm" data-act="heuteAnpassen">Heute anpassen</button><button type="button" class="btn sec sm" data-act="export">Sicherung exportieren</button><button type="button" class="btn sec sm" data-act="import">Sicherung importieren</button><button type="button" class="btn bad sm" data-act="wipe">Alles löschen</button></div>
-    <div class="sub" style="margin-top:12px">Version ${typeof APP_V !== 'undefined' ? APP_V : ''} · ${kursOnline() ? 'nur Finanzkurse online, alles andere gesperrt' : '100 % offline · kein Internetzugriff'}</div>`,
+    <div class="sub" style="margin-bottom:8px">${typeof rhSichText === 'function' ? '<b>' + rhSichText() + '.</b> ' : ''}Alle Daten liegen nur auf diesem Gerät. Zum Übertragen auf ein anderes Gerät: Sichern, Datei per AirDrop/WhatsApp schicken und dort importieren.</div>
+    <div class="row wrap"><button type="button" class="btn sec sm" data-act="heuteAnpassen">Heute anpassen</button><button type="button" class="btn sec sm" data-act="export">Sicherung exportieren</button><button type="button" class="btn sec sm" data-act="import">Sicherung importieren</button><button type="button" class="btn sec sm" data-act="rhIcs">📅 Dienste als Kalender</button><button type="button" class="btn bad sm" data-act="wipe">Alles löschen</button></div>
+    <div class="sub" style="margin-top:12px">Version ${typeof APP_V !== 'undefined' ? APP_V : ''} · ${kursOnline() ? 'nur Finanzkurse online, alles andere gesperrt' : (S.settings.updAus ? 'ganz offline · kein Internetzugriff' : 'offline · nur die Update-Abfrage beim Start')}</div>`,
     v => { Object.assign(s, { name: v.name.trim(), nachname: v.nachname.trim(), dienstbez: v.dienstbez.trim(), kennnr: v.kennnr.trim(), land: v.land, eigNamen: (v.eigNamen || '').trim(), mainAcc: v.mainAcc || null, soll: numIn(v.soll), otModus: v.otModus === 'plan' ? 'plan' : 'soll', urlaub: numIn(v.urlaub) });
       s.ferienZeigen = !!v.ferienZeigen;
       s.duz = { nacht: num(v.nacht), samstag: num(v.samstag), sonntag: num(v.sonntag), feiertag: num(v.feiertag), nacht2: num(v.nacht2), soNacht: num(v.soNacht), schicht: num(v.schicht) }; if (ZUL_LAND[v.zulLand]) s.zulLand = v.zulLand;
-      s.jatos = v.jatos; s.outfit = v.outfit; s.jstil = 'pixel'; s.mbAn = !!v.mbAn; s.haustier = !!v.haustier; s.burgFliegt = !!v.burgFliegt; s.bar = v.bar === 'unten' ? 'unten' : 'oben'; s.design = v.design === 'klassisch' ? 'klassisch' : 'neu'; s.ruhig = !v.bewegung;
+      s.jatos = v.jatos; s.outfit = v.outfit; s.jstil = 'pixel'; s.mbAn = !!v.mbAn; s.haustier = !!v.haustier; s.burgFliegt = !!v.burgFliegt; s.bar = v.bar === 'unten' ? 'unten' : 'oben'; s.design = v.design === 'klassisch' ? 'klassisch' : 'neu'; s.ruhig = !v.bewegung; s.klar = !!v.klar;
       if (v.scP || v.scS || v.scW) { const n = sceneInfo(); UI.sceneOverride = Object.assign(n, { phase: v.scP || n.phase, season: v.scS || n.season, phaseManuell: !!v.scP, wetter: v.scW || '' }); if (v.scS === 'herbst') UI.sceneOverride.halloween = true; if (v.scS === 'winter') UI.sceneOverride.advent = true; } else UI.sceneOverride = null;
       kursEinstSave(v, s);
       for (const k in _holCache) delete _holCache[k]; }, { init: f => { kursEinstInit(f); zlEinstInit(f); } });
@@ -6861,7 +6915,7 @@ FIN.uebersicht = () => {
   const zg = zulagenMonat(m), z = zg.z; z.eur = zg.eur; const zh = z.std;
   if (zh > 0) {
     const booked = S.tx.find(t => t.duz === m);
-    h += `<div class="card"><div class="row sb"><h2 style="margin:0">Zulagen ${fmtYM(m)}</h2><b class="num pos">${eur(z.eur)}</b></div>
+    h += `<div class="card"><div class="row sb"><h2 style="margin:0">Zulagen ${fmtYM(m)}${rhSch()}</h2><b class="num pos">${eur(z.eur)}</b></div>
       <div class="sub" style="margin-top:6px">Nacht ${dec(z.nacht)} h · Samstag ${dec(z.samstag)} h · Sonntag ${dec(z.sonntag)} h · Feiertag ${dec(z.feiertag)} h</div>
       ${!z.eur ? '<div class="sub wrn" style="margin-top:6px">DUZ-Sätze noch nicht eingetragen (Einstellungen ⚙︎ auf „Heute“).</div>' : booked ? `<div class="sub" style="margin-top:6px">Gebucht: ${eur(booked.amount)} am ${fmtD(booked.date)}</div>` : `<button class="btn sm" style="margin-top:8px" data-act="duzBook" data-m="${m}">Als Einnahme buchen</button>`}</div>`;
   }
@@ -11113,7 +11167,7 @@ function monthGrid(m, cell, small) {
 }
 ARB.dienstplan = () => {
   const m = UI.month;
-  let h = `<div class="row sb wrap" style="margin-bottom:10px">${mnav()}<div class="row" style="gap:6px"><button class="btn sm sec" data-act="dpImport">📥 Einlesen</button><button class="btn sm sec" data-act="schEdit">Schichtarten</button></div></div>`;
+  let h = `<div class="row sb wrap" style="margin-bottom:10px">${mnav()}<div class="row" style="gap:6px"><button class="btn sm sec" data-act="dpImport">📥 Einlesen</button><button class="btn sm sec" data-act="rhIcs" title="Als Kalenderdatei" aria-label="Dienste als Kalenderdatei">📅</button><button class="btn sm sec" data-act="schEdit">Schichtarten</button></div></div>`;
   h += `<div class="sub" style="margin-bottom:6px">${UI.paint ? 'Tippe auf die Tage, um sie einzutragen. Nochmal auf die Schicht tippen zum Beenden.' : 'Schicht wählen und dann Tage antippen. Oder einen Tag antippen für Details (Zeiten, Überstunden).'}</div>`;
   if (!S.shiftTypes.length) h += `<div class="card" style="text-align:center;padding:18px"><div class="sub" style="margin-bottom:10px">Du hast noch keine Schichtarten. Lege deine Dienste mit Kürzel und Zeiten selbst an.</div><button class="btn sm" data-act="schOne">+ Erste Schichtart anlegen</button></div>`;
   h += `<div class="palette">${stAktiv().map(t => `<button style="background:${t.color}" class="${UI.paint === t.id ? 'on' : ''}" data-act="paint" data-v="${t.id}">${esc(t.code)}</button>`).join('')}
@@ -11231,7 +11285,7 @@ ARB.stunden = () => {
   // Zulagen wie im Zeitportal (§ 17a/17b EZulV), dazu Sonn-, Feiertags- und Samstagszulage (§ 4 EZulV)
   const zg = zulagenMonat(m), zw = zg.w, z = zg.z, r = S.settings.duz, duzEur = z.eur;
   const zlVerlauf = [5, 4, 3, 2, 1, 0].map(i => addM(m, -i)).map(x => ({ x, e: zulagenMonat(x).eur })), zlMax = Math.max(1, ...zlVerlauf.map(o => o.e));
-  if (berufPolizei()) h += `<div class="card zl" id="zl"><div class="row sb"><h2 style="margin:0">Zulagen ${MON[mo - 1]}</h2><b class="num" style="font-size:20px">${eur(zg.eur)}</b></div>
+  if (berufPolizei()) h += `<div class="card zl" id="zl"><div class="row sb"><h2 style="margin:0">Zulagen ${MON[mo - 1]}${rhSch()}</h2><b class="num" style="font-size:20px">${eur(zg.eur)}</b></div>
     <div class="sub">brutto, vor Steuern · ${esc(zlL().n)} · ${zw.aus ? (zw.schicht ? `Schichtzulage ${eur(zw.eur)} + ` : '') : `Wechselzeiten ${eur(zw.eur)} + `}Sonntag, Samstag und Nacht ${eur(duzEur)}</div>
     <div class="zl-ver">${zlVerlauf.map(o => `<div class="zl-m${o.x === m ? ' an' : ''}"><b class="num">${o.e ? Math.round(o.e) + ' €' : '–'}</b><i style="height:${Math.round(o.e / zlMax * 56)}px"></i><span>${MON[+o.x.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div>
     ${zw.aus ? `<div class="sub" style="margin-top:8px">${zw.schicht ? `Wechselschicht- oder Schichtzulage: ${eur(zw.schicht)} im Monat (selbst eingetragen).` : 'Eine Zulage für wechselnde Zeiten gibt es bei diesem Dienstherrn nicht. Bekommst du eine Wechselschicht- oder Schichtzulage, trag sie unter „Sätze ändern“ ein.'}</div><div hidden>` : ''}<h3>Zulage für Dienst zu wechselnden Zeiten${zlLand() === 'SN' ? ' (§ 8a SächsEZulV)' : ' (§ 17a/17b)'}</h3>
@@ -11509,13 +11563,15 @@ function zkKarten(m) {
   const v = vacation(+(UI.year || y));
   h += `<div class="card zk"><div class="row sb"><h2 style="margin:0">Erholungsurlaub</h2><button type="button" class="ibtn" data-act="carryEdit" data-y="${UI.year || y}" aria-label="Urlaub einstellen">✎</button></div><span class="sub">${v.h ? 'In Stunden wie im Zeitportal' : 'In Tagen. Im Stift kannst du auf Stunden umstellen'}</span>${zkTank(v)}</div>`;
   const zg = zulagenMonat(m), zw = zg.w;
-  h += `<div class="card zk"><div class="row sb"><h2 style="margin:0">Zulagen</h2><b class="num zk-sum">${eur(zg.eur)}</b></div><span class="sub">§ 17a EZulV für DwZ erfüllt? <b class="${zw.ok ? 'pos' : 'neg'}">${zw.ok ? 'ja' : 'nein'}</b></span>${zkMuenzen(zw)}
+  h += `<div class="card zk"><div class="row sb"><h2 style="margin:0">Zulagen${rhSch()}</h2><b class="num zk-sum">${eur(zg.eur)}</b></div><span class="sub">§ 17a EZulV für DwZ erfüllt? <b class="${zw.ok ? 'pos' : 'neg'}">${zw.ok ? 'ja' : 'nein'}</b></span>${zkMuenzen(zw)}
       <div class="zk-fuss"><span>${hm(zw.bez)} h Nacht · ${hm(zw.n06)} h 0–6 Uhr · ${zw.we} WE</span><a href="#zl" data-act="zlZeig">Details</a></div></div></div>`;
   return h;
 }
 ACT.zlZeig = () => { const z = document.querySelector('#app .zl'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 ACT.maStand = () => { const o = S.settings.maStand || {}; modal('Mehrarbeit übernehmen', `<div class="sub" style="margin-bottom:10px">Trag den Stand deines Mehrarbeitszeitkontos aus dem Zeitportal ein. Die App rechnet ab dem Tag danach weiter.</div><div class="grid2">${fIn('h', 'Stand (z.B. 6:00)', o.d ? hm(+o.h) : '', 'text', 'inputmode="decimal"')}${fIn('d', 'am', o.d || today(), 'date')}</div>`, v => { const h = stdIn(String(v.h).replace('−', '-')); if (h === undefined || !v.d) { delete S.settings.maStand; return; } S.settings.maStand = { h, d: v.d }; }, { del: o.d ? () => { delete S.settings.maStand; } : null }); };
 
+/* Kennzeichnung für Werte, die die App selbst schätzt (Roadmap 26) */
+function rhSch() { return '<button type="button" class="rh-sch" data-act="rhSchInfo" aria-label="Geschätzt, Erklärung">≈ geschätzt</button>'; }
 /* Nadeln und Münzen starten erst, wenn die Karten zu sehen sind */
 function zkStart() {
   const els = document.querySelectorAll('#app .zk:not(.zk-an)'); if (!els.length) return;
@@ -13105,7 +13161,7 @@ function tkKalender(d) {
   const leg = [['#4f8cff', 'Arbeit'], ['frei', 'Frei'], ['#2ecc8f', 'Urlaub/DA'], ['#ff8a4c', 'Training'], ['#9aa3b5', 'Zahlung'], ['#47b8ff', 'Reise'], ...(ferienZeigen() ? [[FER_FARBE, 'Schulferien']] : []), ...S.ecats.map(c => [c.color, c.name])];
   return `<div class="tkk"><div class="tkk-kopf"><b>${fmtYM(m)}</b><button type="button" data-act="calToday">Heute</button><button type="button" data-act="calNav" data-v="-1" aria-label="Voriger Monat">‹</button><button type="button" data-act="calNav" data-v="1" aria-label="Nächster Monat">›</button></div>
     <div class="tkk-grid">${g}</div>
-    <div class="tkk-leg">${leg.map(([c, n]) => c === 'frei' ? `<span class="tkk-lf">${esc(n)}</span>` : `<span style="--c:${c}">${esc(n)}</span>`).join('')}<button type="button" data-act="ecatEdit">Kategorien</button></div>
+    <details class="rh-leg"><summary>Farben</summary><div class="tkk-leg">${leg.map(([c, n]) => c === 'frei' ? `<span class="tkk-lf">${esc(n)}</span>` : `<span style="--c:${c}">${esc(n)}</span>`).join('')}<button type="button" data-act="ecatEdit">Kategorien</button></div></details>
     <div class="tkk-det"><div class="row sb"><b>${wd}</b><button class="btn sm" data-act="evNew" data-date="${d}">+ Termin</button></div>
     ${tag.length ? `<ul class="tkk-liste">${tag.map((i, n) => `<li ${i.k === 'ev' ? `data-act="evEdit" data-id="${i.id}"` : i.k === 'wtask' ? `data-act="wtEdit" data-id="${i.id}"` : i.k === 'bday' ? `data-act="bdEdit" data-id="${i.id}"` : i.k === 'jt' ? (i.id === 'jatos' ? 'data-act="jtJatos"' : `data-act="jtEdit" data-id="${i.id}"`) : ''} style="--c:${i.k === 'shift' ? '#4f8cff' : i.c};--n:${n}" class="${i.done ? 'done' : ''}"><span class="txt">${i.code ? `<i class="chip" style="background:${i.c}">${esc(i.code)}</i> ` : ''}${esc(i.t)}</span><span class="meta">${[i.time ? i.time + (i.end ? '–' + i.end : '') + ' Uhr' : '', i.cat || ''].filter(Boolean).join(' · ')}</span></li>`).join('')}</ul>` : '<div class="leer">Nichts eingetragen. Tipp auf „+ Termin“.</div>'}</div></div>`;
 }
@@ -20189,7 +20245,7 @@ function flugKopien(svg, v) { const ovf = +((svg.querySelector('desc[data-ovf]')
   $$('.fk-w[data-k]', svg).forEach(g => { const k = +g.dataset.k; if (!k) return; const a = k * 1000, b = k * 1000 + 1000 + (k > 0 ? 0 : ovf); g.style.display = v[0] + v[2] > a && v[0] < b ? '' : 'none'; }); }
 function flugKarteHtml(tr, voll) {
   const { legs, aps } = flugDaten(tr); if (!legs.length) return '';
-  const jetzt = flugJetzt(legs), live = jetzt ? `<div class="fk-live">${SEG_T[jetzt.l.typ][0]} ${jetzt.halt ? 'Jetzt in ' + esc(ortSuche(jetzt.halt.nm) ? ortSuche(jetzt.halt.nm)[0] : jetzt.halt.nm) : `Jetzt unterwegs: ${esc(jetzt.l.a.name)} → ${esc(jetzt.l.b.name)}`} · ${Math.round(jetzt.ges * 100)} % · noch ${hmD(jetzt.rest)} <small>laut Fahrplan</small></div>` : '';
+  const jetzt = flugJetzt(legs), live = jetzt ? `<div class="fk-live">${SEG_T[jetzt.l.typ][0]} ${jetzt.halt ? 'Jetzt in ' + esc(ortSuche(jetzt.halt.nm) ? ortSuche(jetzt.halt.nm)[0] : jetzt.halt.nm) : `Jetzt unterwegs: ${esc(jetzt.l.a.name)} → ${esc(jetzt.l.b.name)}`} · ${Math.round(jetzt.ges * 100)} % · noch ${hmD(jetzt.rest)} <small>≈ laut Fahrplan</small></div>` : '';
   if (!voll) { /* Standbild mit der ganzen Route, Antippen öffnet die bewegliche Karte */
     const R = .62, a = bboxWrap(legs.flatMap(l => l.p).concat(aps.map(q => [q.x, q.y])), .22, legs.some(l => l.typ === 'flug') ? 40 : 7); let w = a[2], h = a[3]; if (h / w > R) w = h / R; h = w * R; const cx = a[0] + a[2] / 2, cy = a[1] + a[3] / 2, vb = [cx - w / 2, Math.max(FK_Y0, Math.min(FK_Y1 - h, cy - h / 2)), w, h];
     return `<div class="fk still" data-trip="${tr.id}"><div class="fk-karte" data-act="flugVoll" data-id="${tr.id}"><svg class="fk-svg fk-still" viewBox="${vb.map(q => q.toFixed(2)).join(' ')}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Reiseroute">${flugSvgInner(tr, legs, aps, false, false)}</svg>${live}<span class="wk-open">⤢ Karte öffnen</span></div><div class="fk-info">${flugInfo(tr, legs, -1).replace(/<div class="sub"[^>]*>.*?<\/div>$/, '')}</div></div>`; }
@@ -22498,7 +22554,7 @@ let _kursLaeuft = false;
 ACT.kurseHolen = async (d, still) => {
   still = still === true; // beim Antippen kommt hier der Knopf an: das ist dann ausdrücklich NICHT still
   if (_kursLaeuft) { if (!still) ACT.kursStatus(); return; }
-  if (!kursOnline()) { if (!still) toast('Die App ist auf 100 % offline gestellt'); return; }
+  if (!kursOnline()) { if (!still) toast('Die App ist auf offline gestellt'); return; }
   const s = S.settings, jetzt = Date.now(), alt = k => jetzt - (s[k] ? Date.parse(s[k]) : 0);
   const mitQ = S.depot.filter(p => dpQty(p) > 0);
   if (!mitQ.length) { if (!still) toast('Keine Position mit Stückzahl'); return; }
@@ -22625,7 +22681,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 166;
+const APP_V = 167;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -22654,7 +22710,7 @@ ACT.appUpdate = async (d, el) => {
    Installiert wird nur nach deinem Ja */
 let _updStart = 0;
 async function updBeimStart() {
-  if (_updStart++) return;
+  if (_updStart++ || S.settings.updAus) return;
   try {
     if (!('serviceWorker' in navigator) || !navigator.onLine) return;
     const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return;
@@ -22683,13 +22739,13 @@ function updBanner(v) {
 }
 function updEinstHtml() {
   return `<h3>⬇️ App-Updates</h3><div class="row sb" style="gap:10px;align-items:center;margin-bottom:6px"><span>Version ${APP_V}</span><button type="button" class="btn sm sec" data-act="appUpdate">Nach Update suchen</button></div>
-    <div class="sub" style="margin-bottom:12px">Die App schaut bei jedem Start kurz nach, ob es ein Update gibt (nur die Versionsnummer, keine Daten). Gibt es eins, fragt sie dich. Ohne dein Ja lädt sie nichts herunter und ändert sich nicht. Hier kannst du auch selbst nachsehen.</div>`;
+    ${fChk('updStart', 'Beim Start nach Updates schauen', !S.settings.updAus)}<div class="sub" style="margin:-4px 0 12px">Dafür fragt die App beim Start nur die Versionsnummer ab, keine Daten. Gibt es ein Update, fragt sie dich, ohne dein Ja ändert sich nichts. Ohne Haken ist die App ganz offline, dann schaust du hier selbst nach.</div>`;
 }
 function kursEinstHtml() {
   const s = S.settings, on = kursOnline(), z = kursZaehler();
   const keyF = a => { const k = kursSchl(a); return `${fIn('key_' + a, KURS_ANB[a].n + ' Schlüssel', '', 'password', `autocomplete="off" placeholder="${k ? '•••••• gespeichert' : 'eintragen'}"`)}<div class="sub" style="margin:-6px 0 8px">${KURS_ANB[a].hint}${k ? ` · heute ${z[a] || 0} von ${KURS_ANB[a].tag} genutzt` : ''}</div>${k ? fChk('del_' + a, 'Schlüssel löschen', false) : ''}`; };
   return `${updEinstHtml()}<h3>🔒 Internet</h3>
-    <div class="typesw">${[['offline', '100 % offline'], ['kurse', 'Nur Finanzkurse']].map(([v, l]) => `<label><input type="radio" name="netz" value="${v}" ${(on ? 'kurse' : 'offline') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <div class="typesw">${[['offline', 'Offline'], ['kurse', 'Nur Finanzkurse']].map(([v, l]) => `<label><input type="radio" name="netz" value="${v}" ${(on ? 'kurse' : 'offline') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <div data-k="netz">
       <div class="sub" style="margin:2px 0 10px">Die App lädt dann nur eine öffentliche Kursdatei: Kurse von Lang &amp; Schwarz wie bei Trade Republic, alle 10 Minuten neu. Dabei wird nichts über dich gesendet, auch nicht, welche Wertpapiere du hast. Ein Schlüssel ist nicht nötig. Alles andere bleibt gesperrt.</div>
       ${fChk('kursAuto', 'Beim Öffnen automatisch aktualisieren', s.kursAuto !== false)}
@@ -22708,7 +22764,7 @@ function kursEinstInit(f) {
   $$('input[name=netz]', f).forEach(r => r.onchange = up); up();
 }
 function kursEinstSave(v, s) {
-  s.netz = v.netz === 'kurse' ? 'kurse' : 'offline'; s.kursTarn = !!v.kursTarn; s.kursAuto = !!v.kursAuto;
+  s.netz = v.netz === 'kurse' ? 'kurse' : 'offline'; s.updAus = v.updStart === false; s.kursTarn = !!v.kursTarn; s.kursAuto = !!v.kursAuto;
   const code = (v.kursCode || '').trim();
   if (code) { const k = kursCodeLesen(code); if (k) { for (const a of ['av', 'td']) if (k[a]) kursSchlSetzen(a, k[a]); s.netz = 'kurse'; setTimeout(() => toast('🔑 Schlüssel übernommen'), 300); } else setTimeout(() => toast('Der Code ist ungültig.'), 300); }
   for (const a of ['av', 'td']) { if (v['del_' + a]) kursSchlSetzen(a, ''); else if ((v['key_' + a] || '').trim()) kursSchlSetzen(a, v['key_' + a].trim()); }
@@ -25611,7 +25667,7 @@ function wegBeiSeite(el){return el}
 const ACTS={
  laufen(){let x;if(B.on&&B.on.isConnected){const r=B.on.getBoundingClientRect();x=rnd(r.left+14,r.right-14)/SC}else x=rnd(14,Wc-14);plan([{m:'walk',x,run:Math.random()<.35}])},
  huepfen(){plan([{m:'hupf',d:800},{m:'hupf',d:800,start:()=>{if(Math.random()<.5)say(pick(['Hui!','Hopsa!','Juhuu!']),1100)}},{m:'hupf',d:1000}])},
- kachel(){const o=orte();if(!o.length)return ACTS.laufen();const el=pick(o),r=el.getBoundingClientRect(),x=rnd(r.left+20,Math.max(r.left+22,r.right-20))/SC,y=r.top/SC;
+ kachel(){const o=orte();if(!o.length)return ACTS.laufen();const el=pick(o),r=el.getBoundingClientRect(),x=(Math.random()<.5?r.left+16:r.right-16)/SC,y=r.top/SC;
    const weit=Math.hypot(x-B.x,y-B.y)>120||B.y-y>70;const pose=pick(['wink','sit','tanz','zaub']);
    const lab=Math.random()<.4;
    plan([weit?{m:'fly',x,y,on:el,d:1500+Math.hypot(x-B.x,y-B.y)*5,start:s=>{B.carpet=true;s.x0=B.x;s.y0=B.y;B.on=null;puff(B.x,B.y-8);sag('Teppich!',900)}}:{m:'jump',x,y,on:el,d:650,h:26+Math.abs(B.y-y)*.25,start:s=>{s.x0=B.x;s.y0=B.y;B.on=null;B.flip=x<B.x}},
@@ -25631,7 +25687,7 @@ const ACTS={
  blasen(){plan([{m:'blasen',d:3000,start:()=>{B.flip=Math.random()<.5;say('Zauber-Seifenblasen!',1500)}}])},
  sterne(){plan([{m:'sterne',d:4000,start:()=>{B.fang=0;say('Sternschnuppen! ⭐',1500)}},{m:'idle2',d:600,start:()=>say(B.fang?`${B.fang} gefangen!`:'Alle vorbeigehuscht …',1600)}])},
  falter(){plan([{m:'wink',d:5600,v:'falter',start:()=>{B.falter=Array.from({length:5},(_,i)=>({p:i*1.3,c:pick(['#ff8ad8','#ffd23f','#7cc8ff','#ff8a3c'])}));B.falterBis=performance.now()+7500;say('Hallo, ihr Süßen!',1600)}}])},
- schnipp(){const o=orte();if(!o.length)return ACTS.huepfen();const el=pick(o),r=el.getBoundingClientRect();plan([{m:'zaub',d:500},{m:'weg',d:450,start:()=>{puff(B.x,B.y-26);B.alpha=0}},{m:'weg',d:250,start:()=>{B.x=rnd(r.left+20,Math.max(r.left+22,r.right-20))/SC;B.y=r.top/SC;B.on=el}},{m:'da',d:600,start:()=>{puff(B.x,B.y-26);B.alpha=1;say('Ta-daa!',1300)}}])},
+ schnipp(){const o=orte();if(!o.length)return ACTS.huepfen();const el=pick(o),r=el.getBoundingClientRect();plan([{m:'zaub',d:500},{m:'weg',d:450,start:()=>{puff(B.x,B.y-26);B.alpha=0}},{m:'weg',d:250,start:()=>{B.x=(Math.random()<.5?r.left+16:r.right-16)/SC;B.y=r.top/SC;B.on=el}},{m:'da',d:600,start:()=>{puff(B.x,B.y-26);B.alpha=1;say('Ta-daa!',1300)}}])},
  abspringen(){if(!(B.on&&B.on.isConnected))return ACTS.kachel();const r=B.on.getBoundingClientRect(),dir=(B.x*SC-r.left)<(r.right-B.x*SC)?-1:1;plan([{m:'absprung',dir,start:s=>{s.el=B.on;B.flip=dir<0}},{m:'luft',d:0,start:()=>{say(pick(['Banzai! 🪂','Wheee!','Aaaah! 😄']),1100)}}])},
  klettern(){const o=orte().filter(e=>{const r=e.getBoundingClientRect();return r.top/SC<B.y-30&&r.top/SC>topY()+10});if(!o.length)return ACTS.kachel();const el=pick(o),rc=el.getBoundingClientRect(),side=rc.left>30?-1:1,ex=side<0?Math.max(5,rc.left/SC-5):Math.min(Wc-5,rc.right/SC+5);
    plan([{m:'walk',x:ex,run:true},{m:'klimm',on:el,side,start:()=>{B.x=ex;B.flip=false;say(pick(['Und hoch!','Kletter, kletter …','Gleich geschafft!']),1200)}}])},
@@ -25641,7 +25697,7 @@ const ACTS={
    plan([{m:'walk',x:ex,run:true},{m:'sit',swing:1,d:3000,start:()=>{B.flip=dir>0;say(pick(['Beine baumeln lassen …','Schöne Kante hier.']),1500)}},...(Math.random()<.45?[{m:'absprung',dir,start:s=>{s.el=B.on;B.flip=dir<0}},{m:'luft',d:0}]:[])])},
  folge(){const t=B.touch;if(!t||Date.now()-t.t>9000)return ACTS.laufen();B.touch=null;plan([{m:'walk',x:Math.max(14,Math.min(Wc-14,t.x)),run:true,start:()=>say('Was war da? 👀',1300)},{m:'wink',d:1400}])},
 };
-function waehle(){const h=new Date().getHours(),n=h>=22||h<6,an=!!(B.on&&B.on.isConnected),w={laufen:2.5,huepfen:1,kachel:3.5,zauber:3,winken:1,peek:2,rennen:.3,rad:.3,tanz:.6,sitzen:3,blasen:1.4,sterne:n?2:.8,falter:n?0:1.2,schnipp:1,haengen:.8,abspringen:an?1.2:0,kante:an?1.2:0,klettern:an?0:1,folge:B.touch&&Date.now()-B.touch.t<9000?4:0,schlafen:n?.7:.05};
+function waehle(){const h=new Date().getHours(),n=h>=22||h<6,an=!!(B.on&&B.on.isConnected),w={laufen:2.5,huepfen:1,kachel:1.2,zauber:3,winken:1,peek:2.5,rennen:.3,rad:.3,tanz:.6,sitzen:1.5,chillen:2.5,blasen:1.4,sterne:n?2:.8,falter:n?0:1.2,schnipp:.4,haengen:.8,abspringen:an?1.2:0,kante:an?.5:0,klettern:an?0:1,folge:B.touch&&Date.now()-B.touch.t<9000?4:0,schlafen:n?.7:.05};
   let tot=0;for(const k in w)if(k!==B.lastAct)tot+=w[k];let r=Math.random()*tot;for(const k in w){if(k===B.lastAct)continue;r-=w[k];if(r<=0){B.lastAct=k;return k}}return 'huepfen'}
 function sag(t,ms){say(t,ms)}
 /* Beim Scrollen: mitlaufen, sich am Rand festhalten oder auf einer Kachel mitreiten */
@@ -25811,11 +25867,11 @@ function mbKarte() {
   const hr = new Date().getHours(), z = [];
   try {
     const s = S.shifts[t], a = S.abs[t], ty = s && stype(s.type);
-    if (a && ABS[a.type]) z.push(['🌴', `Heute: ${ABS[a.type].n}`]);
+    if (!S.settings.mbDienst) { /* Dienst steht schon in der Kachel darunter (Ruhe-Paket 05.12.) */ } else if (a && ABS[a.type]) z.push(['🌴', `Heute: ${ABS[a.type].n}`]);
     else if (ty) z.push(['🛡️', `${ty.name}${ty.start ? ` ${s.aStart || ty.start}–${s.aEnd || ty.end}` : ''}`]);
     else if (typeof schulTag === 'function' && schulTag(t)) z.push(['🎓', `Heute ${ausbName()}`]);
     else z.push(['☕', 'Heute kein Dienst']);
-    const ev = dayItems(t).filter(i => ['ev', 'bday', 'jt'].includes(i.k)); if (ev.length) z.push(['📅', ev.slice(0, 2).map(i => (i.time ? i.time + ' ' : '') + i.t).join(' · ') + (ev.length > 2 ? ` +${ev.length - 2}` : '')]);
+    const ev = dayItems(t).filter(i => ['ev', 'bday', 'jt'].includes(i.k)); if (ev.length && !heuteAn('termine')) z.push(['📅', ev.slice(0, 2).map(i => (i.time ? i.time + ' ' : '') + i.t).join(' · ') + (ev.length > 2 ? ` +${ev.length - 2}` : '')]);
     const w = S.wetter; if (w && w.art) { const ic = { klar: '☀️', sonne: '☀️', wolkig: '☁️', regen: '🌧️', gewitter: '⛈️', schnee: '❄️', nebel: '🌫️' }[w.art] || '🌤️'; z.push([ic, `${{ klar: 'Klar', sonne: 'Sonnig', wolkig: 'Bewölkt', regen: 'Regen', gewitter: 'Gewitter', schnee: 'Schnee', nebel: 'Nebel' }[w.art] || 'Wetter'}${w.t !== undefined && w.t !== null ? `, ${Math.round(w.t)} °C` : ''}`]); }
     const sh = S.shop.filter(x => !x.done); if (sh.length) z.push(['🛒', `${sh.length} ${sh.length === 1 ? 'Sache' : 'Sachen'} einkaufen: ${sh.slice(0, 3).map(x => (typeof ekBild === 'function' ? ekBild(x.text).e + ' ' : '') + x.text).join(', ')}${sh.length > 3 ? ' …' : ''}`]);
     const nx = (S.trips || []).filter(x => x.from && x.from > t).sort((a, b) => a.from < b.from ? -1 : 1)[0]; if (nx) { const d = Math.round((pd(nx.from) - pd(t)) / 864e5); if (d <= 30) z.push(['✈️', `Noch ${d} ${d === 1 ? 'Tag' : 'Tage'} bis ${nx.name || 'zur Reise'}`]); }
@@ -25886,6 +25942,184 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { if
   const gen = (n, w, h) => Array.from({ length: n }, () => { const g = (0.6 + r() * 1.1).toFixed(1); return `radial-gradient(${g}px ${g}px at ${(r() * w).toFixed(0)}px ${(r() * h).toFixed(0)}px, rgba(255,255,255,${(0.5 + r() * 0.5).toFixed(2)}), transparent)`; }).join(',');
   document.documentElement.style.setProperty('--sterne1', gen(26, 260, 200));
   document.documentElement.style.setProperty('--sterne2', gen(14, 410, 330));
+})();
+
+</script>
+<script>
+/* ---------- Ruhe-Paket und Roadmap 23–31 aus der Bewertung (05.12.2026, Toms Wunsch) ----------
+   Läuft als eigenes Skript nach dem Hauptteil: ersetzt einzelne Funktionen und ACT-Knöpfe, ohne den Rest anzufassen. */
+
+/* Neu in dieser Version: erscheint einmal nach dem Update (Roadmap 30) */
+const RH_NEU = {
+  167: ['„Alles löschen“ entfernt jetzt wirklich alles, auch Dokumente und den Rückgängig-Speicher', 'Erinnerung, wenn die letzte Sicherung älter als 14 Tage ist', 'Reiter ein- und ausblenden und sortieren (Einstellungen › Darstellung)', 'Dienste als Kalenderdatei für den iPhone-Kalender', 'Lesemodus „Klar“ und ruhigere Seiten']
+};
+
+/* Glas-Meldung von oben im Stil der Update-Meldung. Knöpfe: [[Text, Aktion, offenLassen]] */
+function rhBanner(o) {
+  if (document.querySelector('.upd3, .f3')) return null;
+  const el = document.createElement('div'); el.className = 'fm3 upd3 rh-ban' + (o.cls ? ' ' + o.cls : ''); el.setAttribute('role', o.knoepfe ? 'alertdialog' : 'status'); el.setAttribute('aria-label', o.small);
+  el.innerHTML = `<span class="fm3-ico"><svg viewBox="0 0 24 24"><path d="${o.ico}"/></svg></span>
+    <span class="fm3-t"><small>${esc(o.small)}</small><b class="num">${esc(o.b)}</b>${o.em ? `<em>${o.em}</em>` : ''}</span>
+    ${o.knoepfe ? `<span class="upd3-k">${o.knoepfe.map((k, i) => `<button type="button" class="${i ? 'upd3-nein' : 'upd3-ja'}" data-i="${i}">${esc(k[0])}</button>`).join('')}</span>` : ''}`;
+  document.body.appendChild(el);
+  let zu = false; const weg = () => { if (zu) return; zu = true; el.classList.remove('da'); el.classList.add('weg'); setTimeout(() => el.remove(), 600); };
+  el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const k = o.knoepfe[+b.dataset.i]; try { if (k[1]) k[1](el); } catch (e) {} if (!k[2]) weg(); });
+  let y0 = null; el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true }); el.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY < y0 - 30) weg(); y0 = null; });
+  if (o.ms) setTimeout(weg, o.ms);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('da')));
+  el._weg = weg; return el;
+}
+const RH_ICO = { sich: 'M12 3v12M7 10l5 5 5-5M4 19h16', ok: 'M5 12.5l4.5 4.5L19 7', neu: 'M12 3l2.2 5.6L20 9.3l-4.5 3.9L16.9 19 12 15.9 7.1 19l1.4-5.8L4 9.3l5.8-.7z', upd: 'M12 4v11M7 10l5 5 5-5M5 20h14' };
+const rhHatDaten = () => !!((S.tx || []).length || Object.keys(S.shifts || {}).length || (S.workouts || []).length || (S.trips || []).length || (S.events || []).length);
+const rhSichTage = () => S.settings.lastBackup ? Math.max(0, dayDiff(S.settings.lastBackup, today())) : null;
+const rhSichText = () => { const t = rhSichTage(); return t === null ? 'Noch nie gesichert' : t === 0 ? 'Heute gesichert' : t === 1 ? 'Gestern gesichert' : `Letzte Sicherung vor ${t} Tagen`; };
+
+/* ---------- 23: Alles löschen, wirklich alles ---------- */
+async function rhStoreLeeren(dbP, store) { try { const db = await dbP; if (!db) return; await new Promise(res => { try { const t = db.transaction(store, 'readwrite'); t.objectStore(store).clear(); t.oncomplete = res; t.onerror = res; t.onabort = res; } catch (e) { res(); } }); } catch (e) {} }
+ACT.wipe = async () => {
+  if (!(await ask('Wirklich ALLE Daten löschen? Das kann nicht rückgängig gemacht werden.', 'Weiter') && await ask('Ganz sicher? Vorher besser eine Sicherung exportieren.', 'Alles löschen'))) return;
+  if (typeof UNDO !== 'undefined') { UNDO.aus = true; UNDO.st = []; UNDO.last = null; }
+  /* Gerätespeicher: Hauptdaten, Ansicht, JATOS-Merker, Kurs-Schlüssel, Kurs- und Weltmarkt-Speicher */
+  try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('alltagsplaner')) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  /* Datenbanken: Reise-Dokumente, Rückgängig-Verlauf, Health */
+  if (typeof DOCDB !== 'undefined') { DOCDB.mem.clear(); await rhStoreLeeren(docDB(), 'docs'); }
+  if (typeof undoDB === 'function') await rhStoreLeeren(undoDB(), 'kv');
+  await hlLeeren();
+  load(); _modalStack.forEach(m => m.remove()); _modalStack = [];
+  if (typeof UNDO !== 'undefined') { try { UNDO.last = JSON.stringify(S); } catch (e) {} UNDO.aus = false; if (typeof undoKnopfZeigen === 'function') undoKnopfZeigen(); }
+  render();
+  setTimeout(() => rhBanner({ ico: RH_ICO.ok, small: 'Alles gelöscht', b: 'Keine Daten mehr auf dem Gerät', em: 'Hauptdaten, Dokumente, Rückgängig-Verlauf, Health-Daten, Kurs-Schlüssel und Zwischenspeicher sind entfernt.', ms: 5200 }), 300);
+};
+
+/* ---------- 24: Erinnerung an die Sicherung ---------- */
+function rhSichPruefen(n = 0) {
+  if (!rhHatDaten()) return; const t = rhSichTage(); if (t !== null && t < 14) return;
+  const sp = S.settings.sichSpaeter; if (sp && dayDiff(sp, today()) < 3) return;
+  if (document.querySelector('.upd3, .f3, .fm3, .modal')) { if (n < 4) setTimeout(() => rhSichPruefen(n + 1), 15000); return; }
+  rhBanner({ ico: RH_ICO.sich, small: 'Sicherung fällig', b: rhSichText(), em: 'Eine Sicherungsdatei schützt deine Daten, falls das iPhone den Speicher leert oder du das Gerät wechselst.',
+    ms: 16000, knoepfe: [['Jetzt sichern', () => ACT.export()], ['Später', () => { S.settings.sichSpaeter = today(); save(); }]] });
+}
+/* Update-Meldung: vor dem Installieren an die Sicherung erinnern, wenn sie älter als 7 Tage ist */
+function updBanner(v) {
+  if (document.querySelector('.upd3')) return;
+  const t = rhSichTage(), alt = rhHatDaten() && (t === null || t > 7);
+  const el = rhBanner({ ico: RH_ICO.upd, small: 'Update verfügbar', b: 'Version ' + v, cls: 'rh-upd',
+    em: `Du hast ${APP_V}. Deine Daten bleiben erhalten.${alt ? ` ${esc(rhSichText())}, vorher sichern ist sicherer.` : ''}`,
+    knoepfe: [['Installieren', el => { el.classList.add('laed'); el.querySelector('small').textContent = 'Update wird geladen …'; el.querySelector('em').textContent = 'Gleich startet JATOS neu.'; const k = el.querySelector('.upd3-k'); if (k) k.remove(); setTimeout(() => el._weg(), 2500); ACT.appUpdate({ direkt: 1 }, null); }, true],
+      ...(alt ? [['Erst sichern', el => { ACT.export(); const em = el.querySelector('em'); if (em) em.textContent = `Du hast ${APP_V}. Sicherung erstellt, jetzt kannst du installieren.`; const b = el.querySelector('[data-i="1"]'); if (b) b.remove(); }, true]] : []),
+      ['Später']] });
+  if (!el) setTimeout(() => updBanner(v), 6000);
+}
+
+/* ---------- 30: Was ist neu ---------- */
+function rhNeuPruefen() {
+  const s = S.settings, alt = +s.rhV || (rhHatDaten() ? APP_V - 1 : 0);
+  if (s.rhV === APP_V) return; s.rhV = APP_V; save();
+  if (!alt || alt >= APP_V) return;
+  const l = Object.keys(RH_NEU).map(Number).filter(n => n > alt && n <= APP_V).sort((a, b) => b - a).flatMap(n => RH_NEU[n]);
+  if (!l.length) return;
+  const zeig = (n = 0) => { const el = rhBanner({ ico: RH_ICO.neu, small: 'Neu in Version ' + APP_V, b: 'Das hat sich geändert', cls: 'rh-neu', em: `<span class="rh-neu-l">${l.slice(0, 5).map(x => `<span>${esc(x)}</span>`).join('')}</span>`, knoepfe: [['Super']] }); if (!el && n < 4) setTimeout(() => zeig(n + 1), 5000); };
+  setTimeout(zeig, 1400);
+}
+
+/* ---------- 26: Schätzungen erklären ---------- */
+ACT.rhSchInfo = () => modal('≈ geschätzt', `<div class="sub" style="line-height:1.5">Werte mit ≈ rechnet JATOS selbst aus, sie sind nicht amtlich.<br><br><b>Zulagen:</b> aus deinem Dienstplan und den öffentlichen Sätzen, brutto. Verbindlich ist deine Bezügemitteilung.<br><b>Kalorien:</b> wenn die Uhr keine liefert, aus Sportart, Dauer und Gewicht.<br><b>Zug und Flug:</b> die Position unterwegs kommt aus dem Fahrplan, nicht aus echten Live-Daten.<br><b>Dividenden:</b> künftige Monate aus Wert und Dividendenrendite.</div>`, null);
+
+/* ---------- 27: Reiter ein- und ausblenden, Reihenfolge ---------- */
+function rhReiterAlle() { const alle = Object.keys(TABN), r = S.settings.reiter || {}; const ord = (r.ord || []).filter(k => alle.includes(k)); return [...ord, ...alle.filter(k => !ord.includes(k))]; }
+function rhReiter() { const aus = (S.settings.reiter || {}).aus || {}; return rhReiterAlle().filter(k => k === 'heute' || !aus[k]); }
+function navHtml() {
+  const ks = rhReiter(), neu = g2(), i = ks.indexOf(UI.tab), alt = UI._navI == null ? i : UI._navI;
+  return `<div class="modus" role="tablist" style="--n:${ks.length}">${neu ? `<i class="licht" style="--i:${alt}"></i>` : ''}${ks.map(k => `<button role="tab" aria-pressed="${UI.tab === k}" data-act="tab" data-v="${k}">${neu ? TABI[k] : `<span class="e">${TABE[k]}</span>`}<span>${TABN[k]}</span></button>`).join('')}</div>`;
+}
+function navLicht() {
+  const i = rhReiter().indexOf(UI.tab), l = document.querySelector('nav.tabs .licht');
+  if (l && UI._navI != null && UI._navI !== i) { l.getBoundingClientRect(); l.style.setProperty('--i', i); l.classList.add('g2-neu'); const b = document.querySelector('nav.tabs button[aria-pressed=true]'); if (b) b.classList.add('g2-neu'); }
+  UI._navI = i;
+}
+ACT.reiterAnpassen = () => {
+  const aus = (S.settings.reiter || {}).aus || {};
+  const zeile = k => `<div class="rh-rz" data-k="${k}"><label class="chk"><input type="checkbox" name="r_${k}" ${k === 'heute' ? 'checked disabled' : aus[k] ? '' : 'checked'}><span>${TABI[k] || ''} ${esc(TABN[k])}${k === 'heute' ? ' <small class="sub">immer da</small>' : ''}</span></label><span class="rh-rp"><button type="button" class="ibtn" data-rh="-1" aria-label="Nach vorne">▲</button><button type="button" class="ibtn" data-rh="1" aria-label="Nach hinten">▼</button></span></div>`;
+  modal('Reiter anpassen', `<div class="sub" style="margin:-4px 0 10px">Haken weg blendet einen Reiter aus, deine Daten bleiben erhalten. Mit ▲ ▼ änderst du die Reihenfolge. Heute bleibt immer.</div><div class="rh-rl">${rhReiterAlle().map(zeile).join('')}</div>
+    <button type="button" class="btn sm sec" data-rh="std" style="margin-top:10px">Standard wiederherstellen</button>`,
+    (v, f) => { const ord = [...f.querySelectorAll('.rh-rl [data-k]')].map(e => e.dataset.k), n = {}; ord.forEach(k => { if (k !== 'heute' && !v['r_' + k]) n[k] = 1; }); S.settings.reiter = { ord, aus: n }; if (!rhReiter().includes(UI.tab)) UI.tab = 'heute'; UI._navI = null; });
+  const m = _modalStack[_modalStack.length - 1]; if (!m) return;
+  m.addEventListener('click', e => { const b = e.target.closest('[data-rh]'); if (!b) return; e.preventDefault(); const l = m.querySelector('.rh-rl');
+    if (b.dataset.rh === 'std') { const a = Object.keys(TABN); [...l.children].sort((x, y) => a.indexOf(x.dataset.k) - a.indexOf(y.dataset.k)).forEach(z => l.appendChild(z)); l.querySelectorAll('input:not([disabled])').forEach(i => i.checked = true); return; }
+    const z = b.closest('.rh-rz'); if (+b.dataset.rh < 0 && z.previousElementSibling) l.insertBefore(z, z.previousElementSibling); else if (+b.dataset.rh > 0 && z.nextElementSibling) l.insertBefore(z.nextElementSibling, z); });
+};
+
+/* ---------- 29: Dienste als Kalenderdatei (.ics), ganz offline ---------- */
+function rhDatei(name, text, mime) {
+  const blob = new Blob([text], { type: mime }), file = new File([blob], name, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: name }).catch(e => { if (e && e.name !== 'AbortError') rhLaden(blob, name); });
+  rhLaden(blob, name);
+}
+function rhLaden(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+function rhIcsText(von, bis, mitAbw) {
+  const z = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n'), dt = (d, hhmm) => d.replace(/-/g, '') + (hhmm ? 'T' + hhmm.replace(':', '') + '00' : '');
+  const jetzt = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JATOS//Dienstplan//DE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:JATOS Dienste'];
+  let n = 0;
+  for (const d of Object.keys(S.shifts).filter(x => x >= von && x <= bis).sort()) {
+    const s = S.shifts[d], t = stype(s.type); if (!t || (mitAbw && S.abs[d] && ABS[S.abs[d].type])) continue; const a = s.aStart || s.pStart || t.start, e = s.aEnd || s.pEnd || t.end; if (!a || !e) continue;
+    const ende = tmin(e) <= tmin(a) ? addD(d, 1) : d;
+    L.push('BEGIN:VEVENT', `UID:jatos-${d}-${z(t.code || 'D')}@jatos.app`, `DTSTAMP:${jetzt}`, `DTSTART:${dt(d, a)}`, `DTEND:${dt(ende, e)}`, `SUMMARY:${z(t.name + (t.code ? ' (' + t.code + ')' : ''))}`, ...(s.note ? [`DESCRIPTION:${z(s.note)}`] : []), 'END:VEVENT'); n++;
+  }
+  if (mitAbw) for (const d of Object.keys(S.abs).filter(x => x >= von && x <= bis).sort()) { const a = S.abs[d], A = ABS[a.type]; if (!A) continue;
+    L.push('BEGIN:VEVENT', `UID:jatos-abw-${d}@jatos.app`, `DTSTAMP:${jetzt}`, `DTSTART;VALUE=DATE:${dt(d)}`, `DTEND;VALUE=DATE:${dt(addD(d, 1))}`, `SUMMARY:${z(A.n + ' (' + absKz(a.type) + ')')}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'); n++; }
+  L.push('END:VCALENDAR'); return { text: L.join('\r\n') + '\r\n', n };
+}
+ACT.rhIcs = () => {
+  const m = UI.month || today().slice(0, 7);
+  modal('📅 Dienste in den Kalender', `<div class="sub" style="margin:-4px 0 10px">Erstellt eine Kalenderdatei (.ics). Auf dem iPhone öffnest du sie und tippst „Alle hinzufügen“. Es geht nichts ins Internet.</div>
+    ${fSel('zr', 'Zeitraum', [['m', 'Dieser Monat (' + fmtYM(m) + ')'], ['3', 'Ab heute 3 Monate'], ['z', 'Alles ab heute']], 'm')}
+    ${fChk('abw', 'Urlaub, DA und andere Abwesenheiten mitnehmen', true)}`,
+    v => { const t = today(), [y, mo] = m.split('-').map(Number); let von = m + '-01', bis = `${m}-${pad(dim(y, mo))}`;
+      if (v.zr === '3') { von = t; bis = addD(t, 92); } else if (v.zr === 'z') { von = t; bis = '9999-12-31'; }
+      const r = rhIcsText(von, bis, v.abw); if (!r.n) { toast('In diesem Zeitraum sind keine Dienste eingetragen.'); return false; }
+      setTimeout(() => { rhDatei(`jatos-dienste-${von.slice(0, 7)}.ics`, r.text, 'text/calendar'); toast(`${r.n} Einträge in der Kalenderdatei`); }, 50); }, { saveLabel: 'Datei erstellen' });
+};
+
+/* ---------- Ruhe: Heute ---------- */
+/* Dokument einwerfen: kurz statt langer Erklärung */
+function einKarte() {
+  return `<div class="card ein-k rh-ein" data-ein-drop><button type="button" class="ein-btn" data-act="einDatei"><span class="ein-ic" aria-hidden="true"><i></i><b>📥</b></span><span class="ein-t"><b>Dokument einwerfen</b><span class="sub">Foto, PDF oder Datei, ich sortiere es ein.</span></span></button>
+    <div class="ein-chips"><button type="button" class="ein-txt" data-act="einText">📋 Text einfügen</button><button type="button" class="ein-txt" data-act="einOrdner">📂 Ganzer Ordner</button><button type="button" class="ein-txt" data-act="rhEinInfo">Was geht?</button></div></div>`;
+}
+ACT.rhEinInfo = () => modal('📥 Was kann ich einwerfen?', `<div class="sub" style="line-height:1.55">Ticket, Hotel, Rechnung, Kassenbon, Kontoauszug, Depot-Beleg, Dienstplan, Stundenplan, Stundenbericht (Einlegeblatt) oder Health-Export. Als Foto, PDF, Text oder Kalenderdatei. Du kannst auch viele Dateien auf einmal oder einen Ordner als Zip wählen. Alles bleibt auf dem Gerät.</div>`, null);
+
+/* ---------- Ruhe: Arbeit › Stunden & Urlaub ---------- */
+const _rhZk = zkKarten;
+zkKarten = function (m) {
+  let h = _rhZk(m);
+  const ma = maTotal(), maM = maTotal(`${m}-31`, addM(m, -1) + '-31'), mas = S.settings.maStand;
+  if (Math.abs(ma) < .01 && Math.abs(maM) < .01 && !(mas && mas.d)) {
+    const a = h.indexOf('<div class="card zk"><div class="row sb"><h2 style="margin:0">Mehrarbeit</h2>'), b = h.indexOf('<div class="card zk"><div class="row sb"><h2 style="margin:0">Erholungsurlaub</h2>');
+    if (a > 0 && b > a) h = h.slice(0, a) + h.slice(b) + `<div class="rh-ma sub">Mehrarbeitskonto 0:00 · <a href="#" data-act="maStand">Stand eintragen</a></div>`;
+  }
+  return h;
+};
+const _rhStunden = ARB.stunden;
+ARB.stunden = () => {
+  let h = _rhStunden(); const s = h.indexOf('<div class="zl-ver">');
+  if (s > 0) { const a = h.indexOf('</span></div></div>', s), b = h.indexOf('<div class="row sb zl-ges">', s);
+    if (a > 0 && b > a) { const a2 = a + '</span></div></div>'.length; h = h.slice(0, a2) + `<details class="rh-zl"${UI.rhZlAuf ? ' open' : ''}><summary>So ist es gerechnet</summary>` + h.slice(a2, b) + '</details>' + h.slice(b); } }
+  return h;
+};
+const _rhZeit = ARB.zeit;
+ARB.zeit = () => { let h = _rhZeit(); const a = h.indexOf('<div class="card"><h2>Erholungsurlaub '); if (a > 0) { const e = h.indexOf('ändern</a></div></div>', a); if (e > a) h = h.slice(0, a) + h.slice(e + 'ändern</a></div></div>'.length); } return h; };
+ACT.zlZeig = () => { UI.rhZlAuf = 1; const d = document.querySelector('#app .rh-zl'); if (d) d.open = true; const z = document.querySelector('#app .zl'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+/* ---------- Ruhe: Finanzen, höchstens eine Meldung beim Öffnen ---------- */
+const _rhFm = fmZeig;
+fmZeig = function () { if (document.querySelector('.f3, .upd3')) { _fm3Gezeigt = true; return; } return _rhFm(); };
+
+/* Start */
+(function rhStart() {
+  if (!rhReiter().includes(UI.tab)) UI.tab = 'heute';
+  try { render(); } catch (e) {}
+  setTimeout(rhNeuPruefen, 600);
+  setTimeout(rhSichPruefen, 9000);
 })();
 
 </script>
