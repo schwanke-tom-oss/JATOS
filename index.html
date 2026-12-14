@@ -4806,6 +4806,36 @@ nav.tabs .kd-schnee{position:absolute;z-index:2;left:24px;right:24px;top:-5px;he
 .leute-sicht{padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;display:grid;gap:4px}
 .leute-wo{font-size:13px}
 
+/* V171: Update-Banner-Knöpfe treffbar, sichtbare Rückmeldung */
+.fm3::before,.fm3::after{pointer-events:none}
+.upd3-k button{transition:transform .12s ease,filter .12s ease}
+.upd3-k button:active{transform:scale(.93);filter:brightness(1.25)}
+.upd3-k button[disabled]{opacity:.7}
+
+/* V171: Ruhige Bühne */
+:root{--rz:0}
+.pxszene{opacity:calc(1 - var(--rz) * .55);transform:scale(calc(1 - var(--rz) * .05));transform-origin:50% 100%}
+#himmel .wx-mond{opacity:calc(1 - var(--rz) * 1.4)!important;transition:opacity .25s}
+header.kopf .sample.rz-pill{white-space:nowrap;font-size:11.5px;padding:4px 10px;opacity:.8}
+html.g2 .card,html.g2 .tile{border-color:rgba(255,255,255,.055);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px rgba(0,0,0,.18)}
+html.g2 #app .card,html.g2 #app .tile{background:var(--glas)}
+html.g2 .card .card,html.g2 .card .tile,html.g2 .card .stat,html.g2 .card .mini{box-shadow:none}
+/* JATOS-Reaktionen */
+.rz-fx{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+.rz-fx.rz-frei{position:fixed;left:18px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60}
+.rz-fx svg{display:block}
+.rz-in.rz-flug{left:-60px;top:18%;animation:rzFlug 4s steps(40) forwards}
+.rz-frei.rz-flug{left:-60px;bottom:auto;top:22%;animation:rzFlugF 4s steps(40) forwards}
+@keyframes rzFlug{0%{transform:translate(0,0)}25%{transform:translate(calc(25vw),-14px)}50%{transform:translate(calc(48vw),6px)}70%{transform:translate(calc(50vw),34px);opacity:1}100%{transform:translate(calc(50vw),34px);opacity:0}}
+@keyframes rzFlugF{0%{transform:translate(0,0)}50%{transform:translate(50vw,-10px)}100%{transform:translate(110vw,8px)}}
+.rz-in.rz-auf,.rz-in.rz-runde{left:50%;top:58%;margin-left:-18px;animation:rzAuf 4.4s steps(24) forwards}
+.rz-frei.rz-auf,.rz-frei.rz-runde{animation:rzAuf 4.4s steps(24) forwards}
+.rz-in.rz-runde{animation:rzRunde 4.4s steps(36) forwards}
+@keyframes rzAuf{0%{transform:translateY(24px);opacity:0}12%{transform:translateY(-6px);opacity:1}20%{transform:translateY(0)}85%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes rzRunde{0%{transform:translate(-90px,0);opacity:0}10%{opacity:1}30%{transform:translate(0,-12px)}50%{transform:translate(90px,0)}70%{transform:translate(0,10px)}88%{transform:translate(-30px,0);opacity:1}100%{transform:translate(-30px,0);opacity:0}}
+html.kd-ruhig .rz-fx{display:none}
+@media (prefers-reduced-motion:reduce){.rz-fx{display:none}.pxszene{transform:none}}
+
 </style>
 </head>
 <body>
@@ -22834,7 +22864,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 170;
+const APP_V = 171;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -22952,7 +22982,7 @@ async function wetterHolen() {
     let best = null, bd = 1e9; for (const k in j.s) { const e = j.s[k]; if (!Array.isArray(e) || e.length < 3) continue; const d = km(null, e); if (d < bd) { bd = d; best = e; } }
     if (!best || bd > 400) return;
     const art = /^(gewitter|schnee|regen|nebel|wolkig|klar)$/.test(best[2]) ? best[2] : '';
-    const alt = S.wetter || {}, neu = { art, t, vor: alt.vor, seit: alt.seit };
+    const alt = S.wetter || {}, neu = { art, t, temp: typeof best[5] === 'number' ? best[5] : null, vor: alt.vor, seit: alt.seit };
     if (alt.art && alt.art !== art) { neu.vor = alt.art; neu.seit = Date.now(); }
     S.wetter = neu; save();
     if (UI.tab === 'heute' && typeof wxSetzen === 'function') wxSetzen();
@@ -26025,7 +26055,7 @@ function mbKarte() {
     else if (typeof schulTag === 'function' && schulTag(t)) z.push(['🎓', `Heute ${ausbName()}`]);
     else z.push(['☕', 'Heute kein Dienst']);
     const ev = dayItems(t).filter(i => ['ev', 'bday', 'jt'].includes(i.k)); if (ev.length && !heuteAn('termine')) z.push(['📅', ev.slice(0, 2).map(i => (i.time ? i.time + ' ' : '') + i.t).join(' · ') + (ev.length > 2 ? ` +${ev.length - 2}` : '')]);
-    const w = S.wetter; if (w && w.art) { const ic = { klar: '☀️', sonne: '☀️', wolkig: '☁️', regen: '🌧️', gewitter: '⛈️', schnee: '❄️', nebel: '🌫️' }[w.art] || '🌤️'; z.push([ic, `${{ klar: 'Klar', sonne: 'Sonnig', wolkig: 'Bewölkt', regen: 'Regen', gewitter: 'Gewitter', schnee: 'Schnee', nebel: 'Nebel' }[w.art] || 'Wetter'}${w.t !== undefined && w.t !== null ? `, ${Math.round(w.t)} °C` : ''}`]); }
+    const w = S.wetter; if (w && w.art) { const ic = { klar: '☀️', sonne: '☀️', wolkig: '☁️', regen: '🌧️', gewitter: '⛈️', schnee: '❄️', nebel: '🌫️' }[w.art] || '🌤️'; z.push([ic, `${{ klar: 'Klar', sonne: 'Sonnig', wolkig: 'Bewölkt', regen: 'Regen', gewitter: 'Gewitter', schnee: 'Schnee', nebel: 'Nebel' }[w.art] || 'Wetter'}${typeof w.temp === 'number' ? `, ${Math.round(w.temp)} °C` : ''}`]); }
     const sh = S.shop.filter(x => !x.done); if (sh.length) z.push(['🛒', `${sh.length} ${sh.length === 1 ? 'Sache' : 'Sachen'} einkaufen: ${sh.slice(0, 3).map(x => (typeof ekBild === 'function' ? ekBild(x.text).e + ' ' : '') + x.text).join(', ')}${sh.length > 3 ? ' …' : ''}`]);
     const nx = (S.trips || []).filter(x => x.from && x.from > t).sort((a, b) => a.from < b.from ? -1 : 1)[0]; if (nx) { const d = Math.round((pd(nx.from) - pd(t)) / 864e5); if (d <= 30) z.push(['✈️', `Noch ${d} ${d === 1 ? 'Tag' : 'Tage'} bis ${nx.name || 'zur Reise'}`]); }
     if (typeof berufPolizei === 'function' && berufPolizei()) { const ot = overtimeTotal(); z.push(['⏱️', `Überstunden ${ot < 0 ? '−' : '+'}${hm(Math.abs(ot))}`]); }
@@ -27188,6 +27218,142 @@ if (typeof dayItems === 'function') {
 /* ---- Start ---- */
 setTimeout(() => { try { const y = abgS(); save(); if (y.an && y.peers.some(p => p.ok)) abgleich(true); } catch (e) {} }, 2500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { const y = abgS(); if (y.an && y.peers.some(p => p.ok)) abgleich(true); } catch (e) {} } });
+
+</script>
+<script>
+/* ---------- V171: Ruhige Bühne, lebendiger JATOS ----------
+   1. Ruhe: Burg und Mond treten beim Scrollen zurück, Kopfzeile kürzer, JATOS redet seltener.
+   2. JATOS reagiert auf echte Ereignisse (Post, Nachtdienst, Einkauf fertig, Lauf-Rekord, Geburtstag).
+   Immer nur eine Animation gleichzeitig, jede höchstens einmal je Ereignis. */
+(function () {
+  const ruhig = () => document.documentElement.classList.contains('kd-ruhig') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- Scrollen: Burg und Mond treten zurück --- */
+  let rzRaf = 0;
+  function rzSetzen() {
+    rzRaf = 0; const sz = document.querySelector('.pxszene'); const hgt = sz ? sz.offsetHeight : 420;
+    const r = Math.max(0, Math.min(1, scrollY / Math.max(200, hgt * .8)));
+    document.documentElement.style.setProperty('--rz', r.toFixed(3));
+  }
+  addEventListener('scroll', () => { if (!rzRaf) rzRaf = requestAnimationFrame(rzSetzen); }, { passive: true });
+
+  /* --- Kopfzeile: kurzer Hinweis, wo die Daten liegen --- */
+  function geteilt() { try { const y = S.sync; return !!(y && y.an && Array.isArray(y.peers) && y.peers.some(q => q.ok)); } catch (e) { return false; } }
+  function kopfText() {
+    document.querySelectorAll('header.kopf .sample').forEach(el => {
+      const t = geteilt() ? 'Verschlüsselt abgeglichen' : 'Nur auf diesem Gerät';
+      if (el.textContent !== t) { el.textContent = t; el.classList.add('rz-pill'); }
+    });
+  }
+
+  /* --- JATOS redet seltener: je Reiter höchstens alle 30 Minuten, insgesamt höchstens alle 3 Minuten --- */
+  if (typeof jatosReaktion === 'function') {
+    const _jr = jatosReaktion, zeit = {}; let letzte = 0;
+    jatosReaktion = function (tab) {
+      const j = Date.now(); if (j - letzte < 180000 || (zeit[tab] && j - zeit[tab] < 1800000)) return '';
+      const m = _jr.apply(this, arguments); if (m) { letzte = j; zeit[tab] = j; } return m;
+    };
+  }
+
+  /* --- Pixel-Bildchen (gleicher Stil wie JATOS) --- */
+  const PAL = { K: '#14142b', W: '#f4f4f4', w: '#c9cfe0', G: '#f5c542', g: '#c9962a', B: '#3b5bdb', b: '#27408f', R: '#e8505b', r: '#a83240', P: '#ff8fb1', N: '#8a5a3c', n: '#5e3b26', Y: '#fff3b0', O: '#ff9f43', L: '#9fd3ff' };
+  const SPR = {
+    taube: ['....KKK.......', '...KWWWK......', '..KWWKWWK.....', 'KKKWWWWWKKK...', 'KOOWWWWWwwWK..', '.KKKWWWWWwwWKK', '...KwWWWWWWWK.', '....KKwKKYYYK.', '......KK.KYYK.', '.........KKK..'],
+    muetze: ['.......KK...', '......KWWK..', '.....KBBK...', '....KBBBK...', '...KBBBBBK..', '..KBBGBBBBK.', '.KBBBBBBBBBK', 'KWWWWWWWWWWK', 'KKKKKKKKKKKK'],
+    tuete: ['...KKKKK...', '..KN...NK..', '..KN...NK..', 'KKKKKKKKKKK', 'KNNNNNNNNNK', 'KNNGNNNnNNK', 'KNGGGNnnnNK', 'KNNGNNNnNNK', 'KNNNNNNNNNK', 'KnnnnnnnnnK', 'KKKKKKKKKKK'],
+    schild: ['KKKKKKKKKKKKKK', 'KWWWWWWWWWWWWK', 'KWPPWRRWPPWRWK', 'KWWWWWWWWWWWWK', 'KWRWPPWRRWPPWK', 'KWWWWWWWWWWWWK', 'KKKKKKKKKKKKKK', '......KK......', '......Kn......', '......Kn......', '......Kn......'],
+    schuh: ['.....KKKK...', '....KRRRRK..', '...KRWRWRK..', '..KRRRRRRK..', 'KKRRRRRRRRKK', 'KWWWWWWWWWWK', 'KKKKKKKKKKKK'],
+    stern: ['....K....', '...KGK...', 'KKKKGKKKK', 'KGGGGGGGK', '.KGGGGGK.', '.KGGKGGK.', 'KGK...KGK', 'KK.....KK'],
+    brief: ['KKKKKKKKKK', 'KWKWWWWKWK', 'KWWKWWKWWK', 'KWWWKKWWWK', 'KWWWWWWWWK', 'KKKKKKKKKK'],
+  };
+  function sprite(name, s) {
+    const g = SPR[name], h = g.length, w = g[0].length; let r = '';
+    g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`; }));
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w * s}" height="${h * s}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+  }
+
+  /* --- Warteschlange: immer nur eine Szene --- */
+  const Q = []; let laeuft = false;
+  function spiel(ev) { Q.push(ev); if (!laeuft) naechste(); }
+  function naechste() {
+    const ev = Q.shift(); if (!ev) { laeuft = false; return; } laeuft = true;
+    if (document.querySelector('.modal,.sheet-bg,.f3,.upd3') || document.hidden) { Q.unshift(ev); setTimeout(naechste, 4000); return; }
+    try { ev(); } catch (e) {}
+    setTimeout(naechste, 5200);
+  }
+  function buehne() {
+    const sz = UI.tab === 'heute' && document.querySelector('.pxszene');
+    if (sz) { const r = sz.getBoundingClientRect(); if (r.bottom > 120) return sz; }
+    return null;
+  }
+  function zeige(name, art, msg) {
+    if (msg && typeof jatosAktion === 'function') { try { jatosAktion(msg); } catch (e) {} }
+    if (ruhig()) { if (msg && UI.tab !== 'heute' && typeof toast === 'function' && S.settings.jatos === false) toast(msg); return; }
+    const sz = buehne(), el = document.createElement('div');
+    el.className = 'rz-fx rz-' + art + (sz ? ' rz-in' : ' rz-frei'); el.innerHTML = sprite(name, sz ? 3 : 3);
+    (sz || document.body).appendChild(el);
+    setTimeout(() => el.remove(), art === 'flug' ? 4200 : 4600);
+  }
+
+  /* --- Ereignisse --- */
+  const LSK = 'jatos.rz';
+  function merk(k, v) { try { const o = JSON.parse(localStorage.getItem(LSK) || '{}'); if (v === undefined) return o[k]; o[k] = v; localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
+
+  // Post aus dem Briefkasten: Brieftaube
+  if (typeof abgleich === 'function') {
+    const _ab = abgleich;
+    abgleich = async function () {
+      const vor = (() => { try { return JSON.stringify([S.partner, S.shop, S.trips && S.trips.map(t => t.teilen ? t : 0)]).length; } catch (e) { return 0; } })();
+      const r = await _ab.apply(this, arguments);
+      try {
+        const nach = JSON.stringify([S.partner, S.shop, S.trips && S.trips.map(t => t.teilen ? t : 0)]).length;
+        if (vor && nach !== vor) spiel(() => zeige('taube', 'flug', 'Post ist da! Meine Brieftaube hat etwas Neues gebracht. 🕊️'));
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  function nachtdienst(t) {
+    const sh = S.shifts && S.shifts[t]; if (!sh) return false;
+    const s = typeof stype === 'function' ? stype(sh.type) : null; if (!s) return false;
+    return /nacht/i.test(s.name || '') || (s.start && s.start >= '18:00') || (s.kz && /^N$/i.test(s.kz));
+  }
+  function pruefen() {
+    if (S.settings && S.settings.jatos === false) return;
+    const t = today();
+    // Nachtdienst heute: Schlafmütze (einmal am Tag, nur auf Heute)
+    try { if (UI.tab === 'heute' && merk('nacht') !== t && nachtdienst(t)) { merk('nacht', t); spiel(() => zeige('muetze', 'auf', 'Heute Nachtdienst. Ich hab schon mal die Schlafmütze aufgesetzt. 😴')); } } catch (e) {}
+    // Einkaufsliste komplett abgehakt: Tüte
+    try {
+      const l = (S.shop || []).filter(x => x && !x.del), fertig = l.length > 0 && l.every(x => x.d);
+      const key = l.map(x => x.id).sort().join(',');
+      if (fertig && merk('shop') !== key) { merk('shop', key); spiel(() => zeige('tuete', 'auf', 'Alles eingekauft! Ich trag dir die Tüte. 🛍️')); }
+      if (!fertig && merk('shop')) merk('shop', '');
+    } catch (e) {}
+    // Neuer Rekord beim Sport: Jubelrunde
+    try {
+      const pr = (S.workouts || []).filter(w => w && w.pr && w.pr.length && w.id), ids = pr.map(w => w.id), alt = merk('pr');
+      if (!alt) merk('pr', ids);
+      else { const neu = pr.filter(w => !alt.includes(w.id)); if (neu.length) { merk('pr', ids); const w = neu[neu.length - 1]; spiel(() => zeige(w.kind === 'lauf' || w.dist ? 'schuh' : 'stern', 'runde', `Neuer Rekord: ${w.pr[0]}! Ich dreh eine Ehrenrunde. 🏅`)); } }
+    } catch (e) {}
+    // Geburtstag einer 👥 Person: Schild hochhalten
+    try {
+      if (UI.tab === 'heute' && merk('geb') !== t) {
+        const leute = S.sync && Array.isArray(S.sync.peers) ? S.sync.peers.filter(p => p.ok && p.art === 'person').map(p => (p.name || '').trim().toLowerCase()).filter(Boolean) : [];
+        const b = (S.bdays || []).find(x => x.date && x.date.slice(5) === t.slice(5) && leute.includes((x.name || '').trim().toLowerCase()));
+        if (b) { merk('geb', t); spiel(() => zeige('schild', 'auf', `${b.name} hat heute Geburtstag! Ich halte schon das Schild hoch. 🎉`)); }
+      }
+    } catch (e) {}
+  }
+
+  /* --- In die Darstellung einhängen --- */
+  if (typeof render === 'function') {
+    const _r = render;
+    render = function () { const x = _r.apply(this, arguments); try { kopfText(); rzSetzen(); } catch (e) {} clearTimeout(render._rz); render._rz = setTimeout(pruefen, 2500); return x; };
+  }
+  setTimeout(() => { try { kopfText(); rzSetzen(); pruefen(); } catch (e) {} }, 3000);
+  window.JATOS_RZ = { spiel, zeige, pruefen };
+})();
 
 </script>
 </body>
