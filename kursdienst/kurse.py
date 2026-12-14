@@ -236,7 +236,7 @@ def wetter(jetzt):
     try:
         q = urllib.parse.urlencode({'latitude': ','.join(f'{s[1]:.2f}' for s in STAEDTE),
                                     'longitude': ','.join(f'{s[2]:.2f}' for s in STAEDTE),
-                                    'current': 'weather_code,cloud_cover,precipitation,is_day', 'timezone': 'UTC'})
+                                    'current': 'weather_code,cloud_cover,precipitation,is_day,temperature_2m', 'timezone': 'UTC'})
         roh = json.loads(hol('https://api.open-meteo.com/v1/forecast?' + q, versuche=2, timeout=20))
         liste = roh if isinstance(roh, list) else [roh]
         o = {}
@@ -245,7 +245,9 @@ def wetter(jetzt):
             code = c.get('weather_code')
             if code is None:
                 continue
-            o[name] = [la, lo, wetter_art(int(code), c.get('cloud_cover')), int(code), c.get('precipitation') or 0]
+            tmp = c.get('temperature_2m')
+            o[name] = [la, lo, wetter_art(int(code), c.get('cloud_cover')), int(code), c.get('precipitation') or 0,
+                       round(tmp, 1) if isinstance(tmp, (int, float)) else None]
         if o:
             schreib('wetter.json', {'v': 1, 'stand': iso(jetzt), 's': o})
             log(f'Wetter für {len(o)} Städte')

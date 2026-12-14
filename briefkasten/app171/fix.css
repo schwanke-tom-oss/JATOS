@@ -1,0 +1,5 @@
+/* V171: Update-Banner-Knöpfe treffbar, sichtbare Rückmeldung */
+.fm3::before,.fm3::after{pointer-events:none}
+.upd3-k button{transition:transform .12s ease,filter .12s ease}
+.upd3-k button:active{transform:scale(.93);filter:brightness(1.25)}
+.upd3-k button[disabled]{opacity:.7}
