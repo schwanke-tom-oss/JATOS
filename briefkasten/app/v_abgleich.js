@@ -447,8 +447,9 @@ function abgEinstNeu() { const el = document.getElementById('abgEinst'); if (el)
 function abgPartnerItems(d) {
   const out = [];
   for (const pid in S.partner || {}) {
-    const P = S.partner[pid], p = abgS().peers.find(q => q.id === pid); if (!p || !P || !P.e) continue;
-    const c = p.c || P.c || '#ff6b9a', wer = (p.name || 'Partner').split(' ')[0];
+    // Auch auf eigenen Geräten, die den Partner-Kalender nur über den eigenen Abgleich bekommen
+    const P = S.partner[pid], p = abgS().peers.find(q => q.id === pid) || {}; if (!P || !P.e) continue;
+    const c = p.c || P.c || '#ff6b9a', wer = (p.name || P.name || 'Partner').split(' ')[0];
     const s = P.e['sh|' + d]; if (s) out.push({ k: 'pt', t: `${wer}: ${s.name}${s.start ? ` ${s.start}–${s.end}` : ''}`, c, code: s.code ? '♥' + s.code : '' });
     const a = P.e['ab|' + d]; if (a) out.push({ k: 'pt', t: `${wer}: ${a.name}`, c, code: a.code ? '♥' + a.code : '' });
     for (const key in P.e) {
