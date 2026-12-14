@@ -4792,6 +4792,19 @@ nav.tabs .kd-schnee{position:absolute;z-index:2;left:24px;right:24px;top:-5px;he
 .abg-qr svg{display:block}
 .abg-info p{margin:0 0 10px;line-height:1.45}
 #abgchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;padding:7px 14px;border-radius:999px;font-size:13px;color:var(--tx);background:rgba(22,22,23,.82);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* Leute (V170) */
+.leute-knopf,.ibtn{position:relative}
+.leute-n{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:var(--pla,#b9a0ff);color:#111;font:600 10px/16px system-ui;font-style:normal;text-align:center;padding:0 3px}
+.leute-qr{padding:12px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03)}
+.leute-gr{margin:12px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3)}
+.leute-p{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:5px 0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.leute-p .grow{display:flex;flex-direction:column;min-width:0}
+.leute-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px system-ui;font-style:normal;color:#111}
+.leute-teilt{flex:none;font-size:13px;opacity:.85;max-width:40%;text-align:right}
+.leute-wahl label{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:5px 0;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.leute-wahl input{accent-color:var(--pla,#b9a0ff)}
+.leute-sicht{padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;display:grid;gap:4px}
+.leute-wo{font-size:13px}
 
 </style>
 </head>
@@ -6541,7 +6554,7 @@ VIEWS.heute = () => {
   const sToday = S.shifts[t] && stype(S.shifts[t].type), aToday = S.abs[t];
   const dienstTxt = typeof schulTag === 'function' && schulTag(t) && !S.shifts[t] ? `Heute ${esc(ausbName())}${schulStundenAm(t)[0] ? ' ab ' + schulStundenAm(t)[0].von : ''}.` : aToday ? `Heute: ${ABS[aToday.type].n}.` : sToday ? (sToday.start ? `Heute ${esc(sToday.name)}dienst ${S.shifts[t].aStart || sToday.start}–${S.shifts[t].aEnd || sToday.end}.` : `Heute ${esc(sToday.name)}.`) : '';
   let h = S.settings.jatos !== false ? (pxModus() ? pixelScene() : castleScene()) : '';
-  h += header(`${greet}${S.settings.name ? ', ' + esc(S.settings.name) : ''}`, `${typeof undoKnopfHtml === 'function' ? undoKnopfHtml() : ''}<button class="ibtn" data-act="settings" title="Einstellungen" aria-label="Einstellungen">⚙︎</button>`,
+  h += header(`${greet}${S.settings.name ? ', ' + esc(S.settings.name) : ''}`, `${typeof undoKnopfHtml === 'function' ? undoKnopfHtml() : ''}${typeof leuteKnopfHtml === 'function' ? leuteKnopfHtml() : ''}<button class="ibtn" data-act="settings" title="Einstellungen" aria-label="Einstellungen">⚙︎</button>`,
     `${WDL[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]} · KW ${kw(t)}${holiday(t) ? ' · <span class="neg">' + holiday(t) + '</span>' : ''}. ${dienstTxt}`);
 
   if (!S.accounts.length && !S.tx.length) h += `<div class="card"><h2>👋 Willkommen</h2><div class="sub" style="margin-bottom:10px">Richte zuerst die Grundlagen ein: Name, Bundesland und deine Konten. Alles bleibt nur auf diesem Gerät.</div><div class="row wrap"><button class="btn sm" data-act="settings">Einstellungen</button><button class="btn sm sec" data-act="goto" data-tab="finanzen" data-sub="konten">Konten anlegen</button><button class="btn sm sec" data-act="goto" data-tab="arbeit" data-sub="dienstplan">Dienstplan</button></div></div>`;
@@ -19530,7 +19543,7 @@ function tripEdit(tr) {
 function tripDetail(tr) {
   const t = today(), dd = tr.from ? dayDiff(t, tr.from) : null, days = tripDays(tr), sp = tripSpent(tr), vorbei = tr.from && (tr.to || tr.from) < t;
   const ortZ = istRund(tr) ? rundZeile(tr) : [tr.ort && tr.ort !== tr.name ? tr.ort : '', ...tripLaender(tr).map(landName)].filter(Boolean).join(', ');
-  let h = `<header class="kopf"><div class="row sb"><button class="btn sm sec" data-act="tripBack">‹ Alle Reisen</button><div class="row" style="gap:6px"><button class="ibtn" data-act="tripTeilen" data-id="${tr.id}" title="Reise teilen" aria-label="Reise teilen">📤</button><button class="ibtn" data-act="tripEdit" data-id="${tr.id}" aria-label="Reise bearbeiten">✎</button></div></div>
+  let h = `<header class="kopf"><div class="row sb"><button class="btn sm sec" data-act="tripBack">‹ Alle Reisen</button><div class="row" style="gap:6px">${typeof leuteReiseKnopf === 'function' ? leuteReiseKnopf(tr) : ''}<button class="ibtn" data-act="tripTeilen" data-id="${tr.id}" title="Reise teilen" aria-label="Reise teilen">📤</button><button class="ibtn" data-act="tripEdit" data-id="${tr.id}" aria-label="Reise bearbeiten">✎</button></div></div>
     <h1>${tripFlaggen(tr)} ${esc(tr.name)}</h1><p class="take">${ortZ ? '📍 ' + esc(ortZ) + ' · ' : ''}${tr.from ? `${fmtD(tr.from)}${tr.to && tr.to !== tr.from ? ' – ' + fmtD(tr.to) : ''} · ${days.length} ${days.length === 1 ? 'Tag' : 'Tage'}` : 'Wunschziel ohne Datum'}${dd !== null && dd > 0 ? ` · noch <b>${dd} Tage</b> ⏳` : dd !== null && (tr.to || tr.from) >= t ? ' · <b>Gerade unterwegs</b> 🌴' : ''}</p></header>`;
   const sec = UI.tripSec || 'uebersicht';
   const SEC = [['uebersicht', '📋 Übersicht'], ['stationen', '📍 Stationen'], ['route', '🗺️ Route'], ['wege', '🎫 Tickets & Wege'], ['hotels', '🏨 Unterkünfte'], ['plan', '🗓️ Tagesplan'], ['packen', '🧳 Packliste'], ['ausgaben', '💶 Ausgaben']], alle = !!S.settings.reiseAlle;
@@ -22821,7 +22834,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 169;
+const APP_V = 170;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -26538,7 +26551,7 @@ setInterval(() => { if (document.hidden) return; kdRing(); kdZeit(); if (UI.tab 
 
 </script>
 <script>
-/* ---------- Abgleich und Partner-Kalender (V169) ----------
+/* ---------- Abgleich, Leute und Partner-Kalender (V169, Leute ab V170) ----------
    Briefkasten: https://briefkasten.jatos-post.workers.dev (Cloudflare, sieht nur verschlüsselte Päckchen).
    Schlüssel je Gerät in IndexedDB (nicht exportierbar, nicht in der Sicherung).
    Partner: bekommt Dienste + Termine (außer „privat“), wird bei mir nur angezeigt.
@@ -26556,6 +26569,22 @@ const ABG_REITER = {
   reisen: { n: '✈️ Reisen', k: ['trips', 'wmap'] },
   partner: { n: '💞 Kalender der Partner', k: ['partner'] },
 };
+// Status beim Verbinden und was dann vorausgewählt geteilt wird (je Person änderbar)
+const LEUTE_STATUS = {
+  partner: { n: 'Partner', i: '💞', teil: { dienste: 1, termine: 1, schule: 1, sport: 1, finanz: 1, einkauf: 1 } },
+  familie: { n: 'Familie', i: '👪', teil: { dienste: 1, termine: 1, schule: 0, sport: 0, finanz: 0, einkauf: 0 } },
+  freund: { n: 'Freund', i: '🤝', teil: { dienste: 0, termine: 0, schule: 0, sport: 1, finanz: 0, einkauf: 0 } },
+  kollege: { n: 'Arbeitskollege', i: '💼', teil: { dienste: 1, termine: 0, schule: 0, sport: 0, finanz: 0, einkauf: 0 } },
+  schule: { n: 'Schulkollege', i: '🎓', teil: { dienste: 0, termine: 0, schule: 1, sport: 0, finanz: 0, einkauf: 0 } },
+};
+const LEUTE_TEIL = {
+  dienste: ['🛡️ Dienste und Urlaub', 'Schichten, EU und DA im Kalender'],
+  termine: ['🗓️ Termine', 'außer Termine mit Haken „privat“'],
+  schule: ['🎓 Schultermine', 'Klausuren, Tests, Abgaben'],
+  sport: ['🏃 Sport', 'Trainings mit Art, Strecke und Zeit, nur ansehen'],
+  finanz: ['💶 Finanz-Termine', 'z. B. „Gehalt kommt“, „Miete geht ab“, ohne Beträge'],
+  einkauf: ['🛒 Einkaufsliste', 'gemeinsam: beide können hinzufügen und abhaken'],
+};
 const abgEnc = new TextEncoder(), abgDec = new TextDecoder();
 const abgB64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const abgUnB64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
@@ -26572,6 +26601,9 @@ function abgS() {
   if (!y.kts) y.kts = {};     // Zeitstempel je Eintrag (für „neuere gewinnt“)
   if (!y.lokal) y.lokal = {}; // zuletzt gesehener Stand je Eintrag (Hash), um eigene Änderungen zu erkennen
   if (!S.partner || typeof S.partner !== 'object') S.partner = {};
+  // V169 kannte nur „Partner“: in Personen mit Status umwandeln
+  for (const p of y.peers) if (p.art === 'partner') { p.art = 'person'; p.status = 'partner'; p.teil = Object.assign({}, LEUTE_STATUS.partner.teil); }
+  for (const p of y.peers) if (p.art === 'person' && !p.teil) p.teil = Object.assign({}, (LEUTE_STATUS[p.status] || LEUTE_STATUS.freund).teil);
   return y;
 }
 
@@ -26652,9 +26684,10 @@ async function abgPruefzahl(a, b) {
 
 /* ---- Was wird geteilt? ---- */
 function abgBildDrin(v) { const s = typeof v === 'string' ? v : JSON.stringify(v); return /data:(image|application|video|audio)\//.test(s) || s.length > 60000; }
-// Partner: Dienste (ab 60 Tagen zurück) + Termine ohne „privat“
-function abgPartnerStand() {
-  const M = {}, ab = addD(today(), -60);
+// Alles, was Personen ansehen können (je Person wird nach ihren Schaltern gefiltert)
+const ABG_SICHT = { 'sh|': 'dienste', 'ab|': 'dienste', 'ev|': 'termine', 'se|': 'termine', 'ss|': 'schule', 'wo|': 'sport', 'fi|': 'finanz' };
+function abgSichtStand() {
+  const M = {}, ab = addD(today(), -60), bis = addD(today(), 120);
   for (const d in S.shifts || {}) {
     if (d < ab) continue; const s = S.shifts[d], t = s && stype(s.type); if (!t) continue;
     M['sh|' + d] = { code: t.code || '', name: t.name || '', start: s.aStart || t.start || '', end: s.aEnd || t.end || '', c: t.color || '' };
@@ -26666,8 +26699,36 @@ function abgPartnerStand() {
   }
   for (const e of S.sEv || []) {
     if (e.privat || (e.to || e.date) < ab) continue;
-    const k = typeof SK !== 'undefined' ? (SK[e.cat] || SK.sonst) : null;
-    M['se|' + e.id] = { t: (k ? k[2] + ' ' : '') + (e.title || (k ? k[0] : 'Termin')), date: e.date, to: e.to || null, time: e.time || '', end: e.endTime || '' };
+    const k = typeof SK !== 'undefined' ? (SK[e.cat] || SK.sonst) : null, schul = typeof SK_SCHULE !== 'undefined' && SK_SCHULE.includes(e.cat);
+    M[(schul ? 'ss|' : 'se|') + e.id] = { t: (k ? k[2] + ' ' : '') + (e.title || (k ? k[0] : 'Termin')), date: e.date, to: e.to || null, time: e.time || '', end: e.endTime || '' };
+  }
+  for (const w of S.workouts || []) {
+    if (!w.date || w.date < addD(today(), -90)) continue;
+    M['wo|' + w.id] = { date: w.date, kind: w.kind || '', sart: w.sart || '', name: w.name || '', dist: w.dist || 0, dur: typeof woDauer === 'function' ? woDauer(w) || 0 : w.dur || 0 };
+  }
+  for (const r of S.rec || []) for (const d of recDates(r, ab, bis)) M['fi|' + r.id + '|' + d] = { t: (r.type === 'ein' ? '💶 ' : '💸 ') + (r.name || 'Buchung') + (r.type === 'ein' ? ' kommt' : ' geht ab'), date: d };
+  return M;
+}
+function abgSichtFuer(p, V) { const M = {}; for (const key in V) { const f = ABG_SICHT[key.slice(0, 3)]; if (f && p.teil && p.teil[f]) M[key] = V[key]; } return M; }
+// Gemeinsam bearbeitbar: Einkaufsliste (je Person per Schalter) und Reisen (je Reise ausgewählt)
+const ABG_REISE_LOKAL = ['docs', 'exp', 'fotos', 'foto', 'erinnerung', 'teilen', 'von'];
+function abgReiseWert(tr) {
+  const t = JSON.parse(JSON.stringify(tr));
+  const raus = o => { if (Array.isArray(o)) o.forEach(raus); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'tx') delete o[k]; else raus(o[k]); } };
+  raus(t); for (const k of ABG_REISE_LOKAL) delete t[k];
+  return abgBildDrin(t) ? null : t;
+}
+function abgGemeinsamStand() {
+  const M = {};
+  for (const x of S.shop || []) if (!abgBildDrin(x)) M['shop|' + x.id] = x;
+  for (const tr of S.trips || []) if ((tr.teilen || []).length) { const v = abgReiseWert(tr); if (v) M['rt|' + tr.id] = v; }
+  return M;
+}
+function abgGemeinsamFuer(p, G) {
+  const M = {};
+  for (const key in G) {
+    if (key.startsWith('shop|')) { if (p.teil && p.teil.einkauf) M[key] = G[key]; }
+    else if (key.startsWith('rt|')) { const tr = byId(S.trips, key.slice(3)); if (tr && (tr.teilen || []).includes(p.id)) M[key] = G[key]; }
   }
   return M;
 }
@@ -26679,7 +26740,7 @@ function abgEigenStand() {
     for (const key of ABG_REITER[r].k) {
       const v = S[key]; if (v === undefined) continue;
       if (Array.isArray(v) && v.every(x => x && typeof x === 'object' && x.id != null)) {
-        M[key + '|*'] = '[]'; // Platzhalter: Liste existiert
+        M[key + '|*'] = '[]';
         for (const x of v) if (!abgBildDrin(x)) M[key + '|' + x.id] = x;
       } else if (v && typeof v === 'object' && !Array.isArray(v)) {
         M[key + '|{}'] = '{}';
@@ -26704,13 +26765,20 @@ function abgSetzen(key, val) {
     if (val === null) delete S[k][sub]; else S[k][sub] = val;
   }
 }
+// Geteilte Reise übernehmen: eigene Unterlagen, Ausgaben und Fotos bleiben
+function abgReiseSetzen(id, val, von) {
+  const j = (S.trips || []).findIndex(t => String(t.id) === id), alt = j >= 0 ? S.trips[j] : null;
+  if (val === null) { if (alt) alt.teilen = (alt.teilen || []).filter(x => x !== von); return; }
+  const neu = Object.assign({}, val, { id: val.id || id });
+  if (alt) { for (const k of ABG_REISE_LOKAL) if (alt[k] !== undefined) neu[k] = alt[k]; S.trips[j] = neu; }
+  else { neu.teilen = [von]; neu.von = von; (S.trips || (S.trips = [])).push(neu); }
+  if (!(neu.teilen || []).includes(von)) neu.teilen = [...(neu.teilen || []), von];
+}
 
 /* ---- Senden ---- */
-// Änderungen gegenüber dem, was der Empfänger schon hat (quittiert + unterwegs)
 function abgDiff(p, M, alleKts) {
   if (!p.hat) p.hat = {}; if (!p.unterwegs) p.unterwegs = [];
   const jetzt = Date.now();
-  // Lange nicht quittiert: als verloren betrachten und neu schicken
   p.unterwegs = p.unterwegs.filter(u => jetzt - u.t < ABG_NEU_SENDEN_TAGE * 864e5);
   const bekannt = Object.assign({}, p.hat); for (const u of p.unterwegs) Object.assign(bekannt, u.h);
   const ops = [], h = {};
@@ -26733,18 +26801,28 @@ async function abgSenden(p, art, ops, h) {
   }
   return pakete.length;
 }
+// Eigene Änderungen seit dem letzten Mal erkennen und mit Zeitstempel versehen
 function abgLokaleAenderungen() {
-  // Eigene Änderungen seit dem letzten Mal erkennen und mit Zeitstempel versehen
-  const y = abgS(), jetzt = Date.now(), M = abgEigenStand(), P = abgPartnerStand();
-  const alle = Object.assign({}, M); for (const k in P) alle['P:' + k] = P[k];
+  const y = abgS(), jetzt = Date.now(), M = abgEigenStand(), V = abgSichtStand(), G = abgGemeinsamStand();
+  const alle = Object.assign({}, M, G); for (const k in V) alle['P:' + k] = V[k];
   for (const key in alle) { const hv = abgKurzHash(JSON.stringify(alle[key])); if (y.lokal[key] !== hv) { y.lokal[key] = hv; y.kts[key] = jetzt; } }
   for (const key in y.lokal) if (!(key in alle)) { if (y.lokal[key] !== '-') { y.lokal[key] = '-'; y.kts[key] = jetzt; } }
-  return { M, P };
+  return { M, V, G };
 }
 
 /* ---- Empfangen ---- */
+function abgUebernehmen(p, key, val, ts) {
+  // Neuere Änderung gewinnt; danach nicht an denselben zurückschicken
+  const y = abgS();
+  if ((y.kts[key] || 0) > ts) return false;
+  if (key.startsWith('rt|')) abgReiseSetzen(key.slice(3), val, p.id); else abgSetzen(key, val);
+  y.kts[key] = ts;
+  const hv = val === null ? '-' : abgKurzHash(JSON.stringify(key.startsWith('rt|') ? abgReiseWert(byId(S.trips, key.slice(3)) || val) || val : val));
+  y.lokal[key] = hv; (p.hat || (p.hat = {}))[key] = val === null ? '-' : abgKurzHash(JSON.stringify(val));
+  return true;
+}
 async function abgEmpfangen() {
-  const y = abgS(); let neu = 0, runden = 0, partnerNeu = 0;
+  const y = abgS(); let neu = 0, runden = 0, sichtNeu = 0;
   while (runden++ < 10) {
     const r = await abgCall({ op: 'get' }); const pk = r.pk || []; if (!pk.length) break;
     const fertig = [];
@@ -26757,36 +26835,33 @@ async function abgEmpfangen() {
       const m = await abgAuf(p.dhPub, x.body); fertig.push(x.id);
       if (!m) continue;
       p.zuletzt = Date.now();
-      if (m.t === 'q') { // Quittung: Empfänger hat alles bis seq
-        // Päckchen, die beim Abholen schon fast 30 Tage alt waren, können abgelaufen sein: dann nicht als angekommen zählen
+      if (m.t === 'q') {
         const bis = m.bis || 0, zeit = m.zeit || Date.now();
         for (const u of p.unterwegs || []) if (u.seq <= bis && zeit - u.t < 29 * 864e5) Object.assign(p.hat || (p.hat = {}), u.h);
         p.unterwegs = (p.unterwegs || []).filter(u => u.seq > bis); continue;
       }
-      if (m.t === 'weg') { p.ok = false; p.weg = true; continue; }
+      if (m.t === 'weg') { p.ok = false; p.weg = true; delete S.partner[p.id]; for (const tr of S.trips || []) if (tr.teilen) tr.teilen = tr.teilen.filter(i => i !== p.id); sichtNeu++; continue; }
       if (m.t !== 'd' || !Array.isArray(m.ops)) continue;
       p.empf = Math.max(p.empf || 0, m.seq || 0); p.empfZeit = Date.now(); p.warteErst = 0;
-      if (m.art === 'partner' && p.art === 'partner') {
+      if ((m.art === 'person' || m.art === 'partner') && p.art === 'person') {
         const ziel = S.partner[p.id] || (S.partner[p.id] = { name: p.name, c: p.c, e: {} });
         ziel.name = p.name; ziel.c = p.c;
-        for (const [key, val] of m.ops) { if (val === null) delete ziel.e[key]; else ziel.e[key] = val; partnerNeu++; }
-      } else if (m.art === 'eigen' && p.art === 'eigen') {
         for (const [key, val, ts] of m.ops) {
-          if ((y.kts[key] || 0) > ts) continue; // eigene Änderung ist neuer
-          abgSetzen(key, val); y.kts[key] = ts; neu++;
-          const hv = val === null ? '-' : abgKurzHash(JSON.stringify(val));
-          y.lokal[key] = hv; (p.hat || (p.hat = {}))[key] = hv; // nicht zurückschicken
+          if (ABG_SICHT[key.slice(0, 3)]) { if (val === null) delete ziel.e[key]; else ziel.e[key] = val; sichtNeu++; }
+          else if (key.startsWith('shop|')) { if (p.teil && p.teil.einkauf && abgUebernehmen(p, key, val, ts)) neu++; }
+          else if (key.startsWith('rt|')) { if (abgUebernehmen(p, key, val, ts)) neu++; }
         }
+      } else if (m.art === 'eigen' && p.art === 'eigen') {
+        for (const [key, val, ts] of m.ops) if (abgUebernehmen(p, key, val, ts)) neu++;
       }
     }
     if (fertig.length) await abgCall({ op: 'ack', ids: fertig });
     if (pk.length < 200) break;
   }
-  // Quittungen schicken
   for (const p of y.peers) if (p.ok && (p.empf || 0) > (p.quittiert || 0)) {
     try { await abgCall({ op: 'put', to: p.id, body: await abgZu(p.dhPub, { t: 'q', bis: p.empf, zeit: p.empfZeit || Date.now() }) }); p.quittiert = p.empf; } catch (e) {}
   }
-  return { neu, partnerNeu };
+  return { neu, sichtNeu };
 }
 
 /* ---- Abgleich starten (beim Start, Knopf, beim Verlassen der App) ---- */
@@ -26796,22 +26871,24 @@ async function abgleich(still) {
   if (_abgLaeuft || !y.an || !y.peers.some(p => p.ok)) return;
   if (!navigator.onLine) { if (!still) toast('Kein Internet, der Abgleich wartet.'); return; }
   const k = await abgKeys(false);
-  if (!k) { y.an = false; y.peers = []; save(); if (!still) toast('Dieses Gerät hat keine Abgleich-Schlüssel mehr. Bitte neu koppeln.'); return; }
+  if (!k) { y.an = false; y.peers = []; save(); if (!still) toast('Dieses Gerät hat keine Abgleich-Schlüssel mehr. Bitte neu verbinden.'); return; }
   _abgLaeuft = true; abgChip('läuft');
   try {
     const e = await abgEmpfangen();
-    const { M, P } = abgLokaleAenderungen();
-    const ktsP = {}; for (const kk in P) ktsP[kk] = y.kts['P:' + kk];
-    let gesendet = 0;
+    const { M, V, G } = abgLokaleAenderungen();
     for (const p of y.peers) {
       if (!p.ok) continue;
       if (p.warteErst && Date.now() - p.warteErst < 864e5) continue; // neues Gerät: erst die Daten vom anderen abwarten
-      if (p.art === 'partner') { const d = abgDiff(p, P, ktsP); if (d.ops.length) gesendet += await abgSenden(p, 'partner', d.ops, d.h); }
-      else { const d = abgDiff(p, M, y.kts); if (d.ops.length) gesendet += await abgSenden(p, 'eigen', d.ops, d.h); }
+      if (p.art === 'person') {
+        const sicht = abgSichtFuer(p, V), Mp = Object.assign({}, abgGemeinsamFuer(p, G)), kts = {};
+        for (const kk in sicht) { Mp[kk] = sicht[kk]; kts[kk] = y.kts['P:' + kk]; }
+        for (const kk in Mp) if (!(kk in kts)) kts[kk] = y.kts[kk];
+        const d = abgDiff(p, Mp, kts); if (d.ops.length) await abgSenden(p, 'person', d.ops, d.h);
+      } else { const d = abgDiff(p, M, y.kts); if (d.ops.length) await abgSenden(p, 'eigen', d.ops, d.h); }
     }
     y.zuletzt = Date.now(); y.fehler = null; save();
-    if (e.neu || e.partnerNeu) render();
-    abgChip(e.neu || e.partnerNeu ? '✓ ' + (e.neu ? e.neu + ' Änderungen übernommen' : 'Partner-Kalender aktuell') : (still ? '' : '✓ Alles aktuell'));
+    if (e.neu || e.sichtNeu) render();
+    abgChip(e.neu ? '✓ ' + e.neu + ' Änderungen übernommen' : e.sichtNeu ? '✓ Kalender der Leute aktuell' : (still ? '' : '✓ Alles aktuell'));
   } catch (err) {
     y.fehler = err.message; save(); abgChip('');
     if (!still) toast('Abgleich ging nicht: ' + err.message);
@@ -26825,25 +26902,38 @@ function abgChip(t) {
   if (t !== 'läuft') setTimeout(() => c.remove(), 1800);
 }
 
-/* ---- Kopplung per QR ---- */
-let _abgWarte = null; // { code, art, bis, fertig }
+/* ---- Verbinden per QR ---- */
+let _abgWarte = null;
+function leuteStatusWahl(titel, text, mitEigen, vorwahl) {
+  // Fragt, als was die Person gespeichert wird. Ergebnis: Status-Schlüssel, 'eigen' oder null
+  return new Promise(res => {
+    let fertig = false; const ende = v => { if (!fertig) { fertig = true; res(v); } };
+    const opts = [...Object.entries(LEUTE_STATUS).map(([k, s]) => [k, s.i + ' ' + s.n]), ...(mitEigen ? [['eigen', '📱 Mein eigenes Gerät (übernimmt alle Daten)']] : [])];
+    modal(titel, `<div class="sub" style="margin:-4px 0 10px">${esc(text)}</div><div class="leute-wahl">${opts.map(([k, l], i) => `<label><input type="radio" name="status" value="${k}" ${k === (vorwahl || 'freund') ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`,
+      v => { ende(v.status || null); }, { saveLabel: 'Weiter' });
+    const m = _modalStack[_modalStack.length - 1]; if (m) new MutationObserver((_, o) => { if (!document.body.contains(m)) { o.disconnect(); setTimeout(() => ende(null), 50); } }).observe(document.body, { childList: true });
+  });
+}
 async function abgKopplungAntwort(x) {
-  // Erstes Päckchen eines neuen Geräts: {t:'pair', s, d, x:verschlüsselter Name}
+  // Erstes Päckchen eines neuen Geräts: {t:'pair', s, d, x:verschlüsselt {n, eigen}}
   let m = null; try { m = JSON.parse(x.body); } catch (e) { return false; }
   if (!m || m.t !== 'pair' || typeof m.s !== 'string' || typeof m.d !== 'string') return false;
   if ((await abgHash(abgUnB64(m.s))).slice(0, 32) !== x.sender) return false;
   const info = await abgAuf(m.d, m.x); if (!info) return false;
   const k = await abgKeys(true), w = _abgWarte; _abgWarte = null;
   const zahl = await abgPruefzahl(k, { pub: m.s, dhPub: m.d });
-  const art = w.art, name = String(info.n || (art === 'partner' ? 'Partner' : 'Mein Gerät')).slice(0, 30);
+  const name = String(info.n || 'Neue Person').slice(0, 30), eigen = !!info.eigen || w.art === 'eigen';
   if (w.fertig) w.fertig();
-  const ja = await ask(`${art === 'partner' ? 'Partner' : 'Gerät'} „${name}“ möchte sich verbinden.\n\nPrüfzahl: ${zahl}\n\nSteht auf dem anderen Gerät dieselbe Zahl?`, 'Passt, verbinden', 'Stimmt nicht');
+  const ja = await ask(`${eigen ? 'Dein Gerät' : '„' + name + '“'} möchte sich verbinden.\n\nPrüfzahl: ${zahl}\n\nSteht auf dem anderen Gerät dieselbe Zahl?`, 'Passt, verbinden', 'Stimmt nicht');
   if (!ja) return true;
+  let status = 'eigen';
+  if (!eigen) { status = await leuteStatusWahl(`Wer ist ${name}?`, 'Danach legst du fest, was du mit dieser Person teilst. Du kannst es jederzeit ändern.', false, w.art === 'partner' ? 'partner' : null); if (!status) status = 'freund'; }
   const y = abgS(); y.peers = y.peers.filter(p => p.id !== x.sender);
-  y.peers.push({ id: x.sender, pub: m.s, dhPub: m.d, name, art, ok: true, c: ABG_FARBEN[y.peers.length % ABG_FARBEN.length], seit: today(), hat: {}, unterwegs: [], seq: 0 });
-  y.an = true; save();
+  const p = { id: x.sender, pub: m.s, dhPub: m.d, name: eigen ? name + ' (anderes Gerät)' : name, art: eigen ? 'eigen' : 'person', ok: true, c: ABG_FARBEN[y.peers.length % ABG_FARBEN.length], seit: today(), hat: {}, unterwegs: [], seq: 0 };
+  if (!eigen) { p.status = status; p.teil = Object.assign({}, LEUTE_STATUS[status].teil); }
+  y.peers.push(p); y.an = true; save();
   await abgCall({ op: 'allow', add: [x.sender] });
-  toast(`✓ Mit ${name} verbunden`); abgEinstNeu();
+  toast(`✓ Mit ${name} verbunden`); leuteNeu(); abgEinstNeu();
   setTimeout(() => abgleich(true), 300);
   return true;
 }
@@ -26854,40 +26944,44 @@ function abgQrSvg(text) {
   svg.setAttribute('style', 'background:#fff;border-radius:14px;display:block');
   return svg.outerHTML;
 }
+// Eigenen QR-Code bereitstellen und warten, bis jemand ihn scannt
+async function abgQrStart(art, ziel, fertig) {
+  const k = await abgKeys(true), code = abgZufall(16);
+  await abgCall({ op: 'invite', codeHash: await abgHash(code) });
+  const name = (S.settings.name || '').trim() || 'JATOS';
+  const text = 'JATOS1:' + [art === 'eigen' ? 'e' : art === 'partner' ? 'p' : 'a', k.pub, k.dhPub, code, encodeURIComponent(name)].join(':');
+  ziel.innerHTML = abgQrSvg(text); ziel.dataset.code = text;
+  const w = _abgWarte = { art, bis: Date.now() + 10 * 60e3, fertig };
+  (async () => {
+    while (_abgWarte === w && Date.now() < w.bis && document.body.contains(ziel)) {
+      await new Promise(r => setTimeout(r, 3000)); if (_abgWarte !== w || !document.body.contains(ziel)) break;
+      try {
+        const r = await abgCall({ op: 'get' }); const ab = [];
+        for (const x of r.pk || []) { if (abgS().peers.find(q => q.id === x.sender && q.ok)) continue; ab.push(x.id); if (await abgKopplungAntwort(x)) break; }
+        if (ab.length) await abgCall({ op: 'ack', ids: ab });
+      } catch (e) {}
+    }
+    if (_abgWarte === w) _abgWarte = null;
+    if (document.body.contains(ziel) && ziel.dataset.code === text) { ziel.dataset.code = ''; ziel.innerHTML = '<button type="button" class="btn sec sm" data-act="leuteQrNeu">Neuen QR-Code anzeigen</button>'; }
+  })();
+  return text;
+}
 ACT.abgZeigen = async d => {
   if (!navigator.onLine) { toast('Zum Verbinden kurz Internet einschalten.'); return; }
   if (typeof ZXing === 'undefined') { toast('QR-Code geht hier nicht.'); return; }
-  const art = d.art === 'eigen' ? 'eigen' : 'partner', k = await abgKeys(true), code = abgZufall(16);
-  try { await abgCall({ op: 'invite', codeHash: await abgHash(code) }); } catch (e) { toast('Briefkasten nicht erreichbar: ' + e.message); return; }
-  const name = (S.settings.name || '').trim() || 'JATOS';
-  const text = 'JATOS1:' + [art === 'partner' ? 'p' : 'e', k.pub, k.dhPub, code, encodeURIComponent(name)].join(':');
-  let zu = false;
+  const art = d.art === 'eigen' ? 'eigen' : d.art === 'partner' ? 'partner' : 'a';
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="sheet abg-qr"><div class="hd"><h2>${art === 'partner' ? '💞 Partner verbinden' : '📱 Eigenes Gerät verbinden'}</h2><button type="button" class="ibtn" data-x>✕</button></div>
-    <div class="sub" style="margin-bottom:10px">${art === 'partner' ? 'Deine Partnerin öffnet JATOS > Einstellungen > Abgleich > „QR-Code scannen“ und fotografiert diesen Code.' : 'Auf dem anderen Gerät: Einstellungen > Abgleich > „QR-Code scannen“. Am Mac geht auch „Code einfügen“.'}</div>
-    <div style="display:flex;justify-content:center">${abgQrSvg(text)}</div>
+  m.innerHTML = `<div class="sheet abg-qr"><div class="hd"><h2>${art === 'eigen' ? '📱 Eigenes Gerät verbinden' : '👥 Person verbinden'}</h2><button type="button" class="ibtn" data-x>✕</button></div>
+    <div class="sub" style="margin-bottom:10px">${art === 'eigen' ? 'Auf dem anderen Gerät: 👥 auf Heute > „Scannen“. Am Mac geht auch „Code einfügen“.' : 'Die andere Person öffnet JATOS > 👥 auf Heute > „Scannen“ und fotografiert diesen Code.'}</div>
+    <div class="abg-qrfeld" style="display:flex;justify-content:center;align-items:center;min-height:256px"><i class="kdreh">⟳</i></div>
     <div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn sec sm" data-kopie>Code kopieren</button></div>
-    <div class="sub abg-warte" style="text-align:center;margin-top:10px"><i class="kdreh">⟳</i> Warte auf das andere Gerät … (10 Minuten gültig)</div></div>`;
+    <div class="sub" style="text-align:center;margin-top:10px">Der Code gilt 10 Minuten und nur einmal.</div></div>`;
   document.body.appendChild(m);
-  const schliessen = () => { zu = true; _abgWarte = null; m.remove(); };
-  m.querySelector('[data-x]').onclick = schliessen;
-  m.addEventListener('click', e => { if (e.target === m) schliessen(); });
-  m.querySelector('[data-kopie]').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Code kopiert'); } catch (e) { toast('Kopieren ging nicht'); } };
-  _abgWarte = { art, bis: Date.now() + 10 * 60e3, fertig: () => { zu = true; m.remove(); } };
-  // Während der Code offen ist, alle 3 Sekunden in den Briefkasten schauen
-  while (!zu && Date.now() < _abgWarte.bis) {
-    await new Promise(r => setTimeout(r, 3000)); if (zu || !_abgWarte) break;
-    try {
-      const r = await abgCall({ op: 'get' }); const fertig = [];
-      for (const x of r.pk || []) {
-        const p = abgS().peers.find(q => q.id === x.sender && q.ok);
-        if (p) continue; // normale Päckchen später beim Abgleich
-        fertig.push(x.id); if (await abgKopplungAntwort(x)) break;
-      }
-      if (fertig.length) await abgCall({ op: 'ack', ids: fertig });
-    } catch (e) {}
-  }
-  if (!zu) { m.remove(); _abgWarte = null; toast('QR-Code abgelaufen. Bitte neu anzeigen.'); }
+  const zu = () => { _abgWarte = null; m.remove(); };
+  m.querySelector('[data-x]').onclick = zu; m.addEventListener('click', e => { if (e.target === m) zu(); });
+  const feld = m.querySelector('.abg-qrfeld');
+  m.querySelector('[data-kopie]').onclick = async () => { try { await navigator.clipboard.writeText(feld.dataset.code || ''); toast('Code kopiert'); } catch (e) { toast('Kopieren ging nicht'); } };
+  try { await abgQrStart(art, feld, () => m.remove()); } catch (e) { m.remove(); toast('Briefkasten nicht erreichbar: ' + e.message); }
 };
 async function abgQrLesen(f) {
   const bmp = await createImageBitmap(f), hints = new Map(), Z = ZXing;
@@ -26900,27 +26994,33 @@ async function abgQrLesen(f) {
   }
   return null;
 }
-async function abgCodeNutzen(text) {
+async function abgCodeNutzen(text, statusVorgabe) {
   const t = String(text || '').trim().split(':');
-  if (t[0] !== 'JATOS1' || t.length < 6 || !['p', 'e'].includes(t[1])) { toast('Das ist kein JATOS-Verbindungscode.'); return; }
+  if (t[0] !== 'JATOS1' || t.length < 6 || !['p', 'e', 'a'].includes(t[1])) { toast('Das ist kein JATOS-Verbindungscode.'); return; }
   if (!navigator.onLine) { toast('Zum Verbinden kurz Internet einschalten.'); return; }
-  const art = t[1] === 'p' ? 'partner' : 'eigen', pub = t[2], dhPub = t[3], code = t[4];
-  let name = 'Partner'; try { name = decodeURIComponent(t[5]).slice(0, 30); } catch (e) {}
+  const pub = t[2], dhPub = t[3], code = t[4];
+  let name = 'Neue Person'; try { name = decodeURIComponent(t[5]).slice(0, 30); } catch (e) {}
   const k = await abgKeys(true), id = (await abgHash(abgUnB64(pub))).slice(0, 32);
   if (id === k.id) { toast('Das ist der Code von diesem Gerät.'); return; }
+  // Status zuerst wählen (beim eigenen Gerät steht er schon fest)
+  let status = statusVorgabe || (t[1] === 'e' ? 'eigen' : t[1] === 'p' ? 'partner' : null);
+  if (!status) status = await leuteStatusWahl(`Wer ist ${name}?`, 'Danach legst du fest, was du teilst. Du kannst es jederzeit ändern.', true, null);
+  if (!status) return;
+  const eigen = status === 'eigen';
   const zahl = await abgPruefzahl(k, { pub, dhPub });
   const y = abgS(); y.peers = y.peers.filter(p => p.id !== id);
-  const p = { id, pub, dhPub, name: art === 'eigen' ? (name + ' (anderes Gerät)') : name, art, ok: false, c: ABG_FARBEN[y.peers.length % ABG_FARBEN.length], seit: today(), hat: {}, unterwegs: [], seq: 0 };
+  const p = { id, pub, dhPub, name: eigen ? (name + ' (anderes Gerät)') : name, art: eigen ? 'eigen' : 'person', ok: false, c: ABG_FARBEN[y.peers.length % ABG_FARBEN.length], seit: today(), hat: {}, unterwegs: [], seq: 0 };
+  if (!eigen) { p.status = status; p.teil = Object.assign({}, LEUTE_STATUS[status].teil); }
   try {
     await abgCall({ op: 'allow', add: [id] });
     const meinName = (S.settings.name || '').trim() || 'JATOS';
-    await abgCall({ op: 'put', to: id, invite: code, body: JSON.stringify({ t: 'pair', s: k.pub, d: k.dhPub, x: await abgZu(dhPub, { n: meinName }) }) });
+    await abgCall({ op: 'put', to: id, invite: code, body: JSON.stringify({ t: 'pair', s: k.pub, d: k.dhPub, x: await abgZu(dhPub, { n: meinName, eigen }) }) });
   } catch (e) { toast(e.status === 403 ? 'Code abgelaufen oder schon benutzt. Bitte auf dem anderen Gerät neu anzeigen.' : 'Briefkasten nicht erreichbar: ' + e.message); return; }
-  const ja = await ask(`Prüfzahl: ${zahl}\n\nSteht auf dem anderen Gerät dieselbe Zahl? Dort auch „Passt“ tippen.${art === 'eigen' ? '\n\nWichtig: Dieses Gerät übernimmt danach die Daten vom anderen Gerät. Was hier in Arbeit, Planung, Finanzen, Sport und Reisen steht, wird ersetzt.' : ''}`, 'Passt, verbinden', 'Stimmt nicht');
+  const ja = await ask(`Prüfzahl: ${zahl}\n\nSteht auf dem anderen Gerät dieselbe Zahl? Dort auch „Passt“ tippen.${eigen ? '\n\nWichtig: Dieses Gerät übernimmt danach die Daten vom anderen Gerät. Was hier in Arbeit, Planung, Finanzen, Sport und Reisen steht, wird ersetzt.' : ''}`, 'Passt, verbinden', 'Stimmt nicht');
   if (!ja) { try { await abgCall({ op: 'allow', remove: [id] }); } catch (e) {} return; }
-  if (art === 'eigen') { abgLeeren(); p.warteErst = Date.now(); }
+  if (eigen) { abgLeeren(); p.warteErst = Date.now(); }
   p.ok = true; y.peers.push(p); y.an = true; save();
-  toast(`✓ Mit ${name} verbunden`); abgEinstNeu(); render();
+  toast(`✓ Mit ${name} verbunden`); leuteNeu(); abgEinstNeu(); render();
   setTimeout(() => abgleich(true), 1500);
 }
 function abgLeeren() {
@@ -26940,62 +27040,142 @@ ACT.abgScannen = () => {
   inp.onchange = async () => { const f = inp.files[0]; if (!f) return; toast('Lese den QR-Code …'); let t = null; try { t = await abgQrLesen(f); } catch (e) {} if (!t) { toast('Kein QR-Code erkannt. Bitte näher und gerade fotografieren.'); return; } abgCodeNutzen(t); };
   inp.click();
 };
-ACT.abgEinfuegen = () => {
-  modal('Code einfügen', fTxt('code', 'Verbindungscode (beginnt mit JATOS1:)', ''), v => { abgCodeNutzen(v.code); }, { saveLabel: 'Verbinden' });
-};
+ACT.abgEinfuegen = () => { modal('Code einfügen', fTxt('code', 'Verbindungscode (beginnt mit JATOS1:)', ''), v => { abgCodeNutzen(v.code); }, { saveLabel: 'Verbinden' }); };
 ACT.abgJetzt = () => abgleich(false);
 ACT.abgEntfernen = async d => {
   const y = abgS(), p = y.peers.find(q => q.id === d.id); if (!p) return;
-  if (!(await ask(`„${p.name}“ entfernen? Danach wird nichts mehr ausgetauscht${p.art === 'partner' ? ' und ihr Kalender verschwindet bei dir' : ''}.`, 'Entfernen'))) return;
+  if (!(await ask(`„${p.name}“ entfernen? Danach wird nichts mehr ausgetauscht${p.art === 'person' ? ', und ihr Kalender verschwindet bei dir' : ''}.`, 'Entfernen'))) return;
   try { if (p.ok) await abgCall({ op: 'put', to: p.id, body: await abgZu(p.dhPub, { t: 'weg' }) }); } catch (e) {}
   try { await abgCall({ op: 'allow', remove: [p.id] }); } catch (e) { toast('Briefkasten nicht erreichbar, bitte später nochmal.'); return; }
-  y.peers = y.peers.filter(q => q !== p); delete S.partner[p.id]; if (!y.peers.length) y.an = false; save(); render(); abgEinstNeu();
+  y.peers = y.peers.filter(q => q !== p); delete S.partner[p.id];
+  for (const tr of S.trips || []) if (tr.teilen) tr.teilen = tr.teilen.filter(i => i !== p.id);
+  if (!y.peers.length) y.an = false; save(); render();
+  _modalStack.slice().forEach(m => { if (m.querySelector && m.querySelector('[data-person]')) { m.remove(); _modalStack = _modalStack.filter(x => x !== m); } });
+  leuteNeu(); abgEinstNeu();
 };
 ACT.abgAn = (d, el) => { const y = abgS(); y.an = !!el.checked; save(); if (y.an) abgleich(false); };
 ACT.abgReiter = (d, el) => { const y = abgS(); y.reiter[d.r] = !!el.checked; save(); };
-ACT.abgFarbe = (d, el) => { const p = abgS().peers.find(q => q.id === d.id); if (!p) return; p.c = el.value; if (S.partner[p.id]) S.partner[p.id].c = el.value; save(); render(); };
+ACT.abgFarbe = (d, el) => { const p = abgS().peers.find(q => q.id === d.id); if (!p) return; p.c = el.value; if (S.partner[p.id]) S.partner[p.id].c = el.value; save(); render(); leuteNeu(); };
 ACT.abgInfo = () => {
-  modal('🔒 So ist der Abgleich geschützt', `<div class="abg-info">
+  modal('🔒 So ist das Teilen geschützt', `<div class="abg-info">
     <p>Alles wird auf deinem Gerät verschlüsselt (AES-256), bevor es losgeht. Der Briefkasten bei Cloudflare sieht nur Datensalat, keine Namen und keine Termine.</p>
     <p>Verbinden geht nur per QR-Code und Prüfzahl. Wer den Code nicht fotografiert hat, kann nichts einwerfen und nichts abholen.</p>
+    <p>Jede Person bekommt nur, was du bei ihr eingeschaltet hast. Sie entscheidet selbst, was du von ihr siehst. Reisen gehen nur an die Leute, die du in der Reise auswählst.</p>
     <p>Abgeholte Päckchen löscht der Briefkasten sofort, nicht abgeholte nach 30 Tagen. Gefragt wird nur beim Start, beim Knopf „Jetzt abgleichen“ und beim Schließen der App.</p>
-    <p>Fotos, Dokumente, Kontoauszüge und Health-Daten verlassen das Gerät nie. Deine Partnerin bekommt nur Dienste und Termine, Termine mit Haken „privat“ nie.</p>
-    <p>Die Schlüssel stecken nur in diesem Gerät, nicht in der Sicherung. Neues Handy: Sicherung einspielen und einmal neu koppeln.</p></div>`, null);
+    <p>Fotos, Dokumente, Kontoauszüge, Beträge und Health-Daten gehen nie an andere Leute. Termine mit Haken „privat“ auch nicht.</p>
+    <p>Die Schlüssel stecken nur in diesem Gerät, nicht in der Sicherung. Neues Handy: Sicherung einspielen und einmal neu verbinden.</p></div>`, null);
+};
+
+/* ---- 👥 Leute (Symbol auf Heute neben ⚙︎) ---- */
+function leuteKnopfHtml() { const n = abgS().peers.filter(p => p.ok).length; return `<button class="ibtn leute-knopf" data-act="leute" title="Leute und Geräte" aria-label="Leute und Geräte">👥${n ? `<i class="leute-n">${n}</i>` : ''}</button>`; }
+function leutePersonZeile(p) {
+  const st = p.art === 'eigen' ? { i: '📱', n: 'Eigenes Gerät' } : LEUTE_STATUS[p.status] || LEUTE_STATUS.freund;
+  const teilt = p.art === 'eigen' ? 'gleicht alles ab' : Object.keys(LEUTE_TEIL).filter(k => p.teil && p.teil[k]).map(k => LEUTE_TEIL[k][0].split(' ')[0]).join(' ') || 'nichts geteilt';
+  const reisen = (S.trips || []).filter(t => (t.teilen || []).includes(p.id)).length;
+  return `<button type="button" class="leute-p" data-act="leutePerson" data-id="${esc(p.id)}"><i class="leute-av" style="background:${esc(p.c || '#888')}">${esc((p.name || '?').slice(0, 1).toUpperCase())}</i><span class="grow"><b>${esc(p.name)}</b><span class="sub">${st.i} ${st.n}${p.weg ? ' · hat die Verbindung beendet' : ''}</span></span><span class="leute-teilt">${teilt}${reisen ? ' ✈️' + reisen : ''}</span></button>`;
+}
+function leuteListeHtml() {
+  const y = abgS(), ps = y.peers.filter(p => p.ok || p.weg);
+  if (!ps.length) return '<div class="sub" style="text-align:center;padding:10px 0">Noch niemand verbunden. Lass jemanden deinen Code scannen oder scanne seinen.</div>';
+  const gruppen = [['eigen', '📱 Meine Geräte'], ...Object.entries(LEUTE_STATUS).map(([k, s]) => [k, s.i + ' ' + s.n])];
+  return gruppen.map(([k, l]) => { const g = ps.filter(p => (p.art === 'eigen' ? 'eigen' : p.status) === k); return g.length ? `<div class="leute-gr">${l}</div>${g.map(leutePersonZeile).join('')}` : ''; }).join('');
+}
+function leuteNeu() { const el = document.getElementById('leuteListe'); if (el) el.innerHTML = leuteListeHtml(); const k = document.querySelector('.leute-knopf'); if (k) k.outerHTML = leuteKnopfHtml(); }
+ACT.leute = async () => {
+  const y = abgS();
+  const m = document.createElement('div'); m.className = 'modal'; m.dataset.leute = '1';
+  m.innerHTML = `<div class="sheet leute"><div class="hd"><h2>👥 Leute</h2><button type="button" class="ibtn" data-x>✕</button></div>
+    <div class="leute-qr"><div class="abg-qrfeld" style="display:flex;justify-content:center;align-items:center;min-height:200px"><span class="sub">${navigator.onLine ? '<i class="kdreh">⟳</i> Dein QR-Code …' : 'Zum Verbinden kurz Internet einschalten.'}</span></div>
+      <div class="sub" style="text-align:center;margin:8px 0">Mein Code: andere scannen ihn mit JATOS. Er gilt 10 Minuten und nur einmal.</div>
+      <div class="row wrap" style="justify-content:center;gap:6px"><button type="button" class="btn sm" data-act="abgScannen">📷 Scannen</button><button type="button" class="btn sec sm" data-act="abgEinfuegen">Code einfügen</button><button type="button" class="btn sec sm" data-kopie>Code kopieren</button></div></div>
+    <div id="leuteListe" style="margin-top:14px">${leuteListeHtml()}</div>
+    ${y.peers.some(p => p.ok) ? `<div class="row sb" style="align-items:center;margin-top:12px"><span class="sub">${y.zuletzt ? 'Zuletzt abgeglichen ' + new Date(y.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Noch nicht abgeglichen'}</span><button type="button" class="btn sec sm" data-act="abgJetzt">⟳ Jetzt abgleichen</button></div>` : ''}
+    <div class="sub" style="margin-top:10px;text-align:center"><a href="#" data-act="abgInfo">🔒 So ist es geschützt</a></div></div>`;
+  document.body.appendChild(m); _modalStack.push(m);
+  const zu = () => { _abgWarte = null; m.remove(); _modalStack = _modalStack.filter(x => x !== m); };
+  m.querySelector('[data-x]').onclick = zu; m.addEventListener('click', e => { if (e.target === m) zu(); });
+  const feld = m.querySelector('.abg-qrfeld');
+  m.querySelector('[data-kopie]').onclick = async () => { try { await navigator.clipboard.writeText(feld.dataset.code || ''); toast('Code kopiert'); } catch (e) { toast('Kopieren ging nicht'); } };
+  if (navigator.onLine && typeof ZXing !== 'undefined') { try { await abgQrStart('a', feld, null); } catch (e) { feld.innerHTML = '<span class="sub">Briefkasten nicht erreichbar.</span>'; } }
+};
+ACT.leuteQrNeu = async (d, el) => { const feld = el.closest('.abg-qrfeld'); if (!feld) return; feld.innerHTML = '<i class="kdreh">⟳</i>'; try { await abgQrStart('a', feld, null); } catch (e) { feld.innerHTML = '<span class="sub">Briefkasten nicht erreichbar.</span>'; } };
+function leuteSichtHtml(p) {
+  const P = S.partner[p.id], e = P && P.e ? P.e : {}, t = today();
+  const n = { dienste: 0, termine: 0, sport: 0, finanz: 0 };
+  const sport = [];
+  for (const k in e) { const f = ABG_SICHT[k.slice(0, 3)]; if (f === 'sport') sport.push(e[k]); if (f && f in n) n[f]++; else if (f === 'schule') n.termine++; }
+  sport.sort((a, b) => a.date < b.date ? 1 : -1);
+  const naechster = Object.keys(e).filter(k => k.startsWith('sh|') && k.slice(3) >= t).sort()[0];
+  return `<div class="leute-sicht">${naechster ? `<div>🛡️ Nächster Dienst: <b>${esc(fmtDs ? fmtDs(naechster.slice(3)) : naechster.slice(3))}</b> ${esc(e[naechster].name)} ${esc(e[naechster].start || '')}</div>` : ''}
+    <div class="sub">${n.dienste} Dienste · ${n.termine} Termine · ${n.finanz} Finanz-Termine · ${sport.length} Trainings</div>
+    ${sport.slice(0, 5).map(w => `<div class="leute-wo">🏃 ${esc(fmtDs ? fmtDs(w.date) : w.date)} · ${esc(w.name || w.sart || w.kind || 'Training')}${w.dist ? ' · ' + dec(w.dist, 1) + ' km' : ''}${w.dur ? ' · ' + secToStr(w.dur) : ''}</div>`).join('')}</div>`;
+}
+ACT.leutePerson = d => {
+  const p = abgS().peers.find(q => q.id === d.id); if (!p) return;
+  const eigen = p.art === 'eigen';
+  modal(`${esc(p.name)}`, `<div data-person="${esc(p.id)}"></div>
+    ${eigen ? `<div class="sub" style="margin-bottom:8px">Dein eigenes Gerät. Es gleicht die Reiter ab, die in Einstellungen > Abgleich eingeschaltet sind.</div>` : `
+    ${fIn('name', 'Name', p.name)}
+    ${fSel('status', 'Status', Object.entries(LEUTE_STATUS).map(([k, s]) => [k, s.i + ' ' + s.n]), p.status)}
+    <div class="row" style="gap:10px;align-items:center;margin:-2px 0 10px"><span class="sub">Farbe im Kalender</span><input type="color" value="${esc(p.c || '#ff6b9a')}" data-chg="abgFarbe" data-id="${esc(p.id)}" style="width:34px;height:34px;border:0;border-radius:50%;padding:0;background:none"></div>
+    <h3>Das teile ich mit ${esc(p.name.split(' ')[0])}</h3>
+    ${Object.entries(LEUTE_TEIL).map(([k, [l, s]]) => `${fChk('t_' + k, l, !!(p.teil && p.teil[k]))}<div class="sub" style="margin:-6px 0 8px 30px">${s}</div>`).join('')}
+    <div class="sub" style="margin:0 0 10px">✈️ Reisen teilst du in der Reise selbst über den Knopf 👥.</div>
+    <h3>Das sehe ich von ${esc(p.name.split(' ')[0])}</h3>${leuteSichtHtml(p)}`}
+    <div class="sub" style="margin:10px 0">Verbunden seit ${esc(p.seit ? fmtDs(p.seit) : '–')}${p.zuletzt ? ' · zuletzt etwas bekommen ' + new Date(p.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</div>
+    <button type="button" class="btn bad sm" data-act="abgEntfernen" data-id="${esc(p.id)}">Verbindung entfernen</button>`,
+    eigen ? null : v => {
+      p.name = (v.name || '').trim().slice(0, 30) || p.name; p.status = LEUTE_STATUS[v.status] ? v.status : p.status;
+      p.teil = {}; for (const k in LEUTE_TEIL) p.teil[k] = v['t_' + k] ? 1 : 0;
+      if (S.partner[p.id]) S.partner[p.id].name = p.name;
+      save(); leuteNeu(); render(); setTimeout(() => abgleich(true), 200);
+    }, {
+      init: f => { const sel = f.status; if (sel) sel.onchange = () => { const t = LEUTE_STATUS[sel.value].teil; for (const k in LEUTE_TEIL) if (f['t_' + k]) f['t_' + k].checked = !!t[k]; }; }
+    });
+};
+
+/* ---- Reise mit Leuten teilen (Knopf 👥 in der Reise) ---- */
+function leuteReiseKnopf(tr) {
+  const n = (tr.teilen || []).length;
+  return `<button class="ibtn" data-act="leuteReise" data-id="${tr.id}" title="Mit Leuten gemeinsam planen" aria-label="Mit Leuten gemeinsam planen">👥${n ? `<i class="leute-n">${n}</i>` : ''}</button>`;
+}
+ACT.leuteReise = d => {
+  const tr = byId(S.trips, d.id); if (!tr) return;
+  const ps = abgS().peers.filter(p => p.ok && p.art === 'person');
+  if (!ps.length) { toast('Noch niemand verbunden. Tippe auf Heute auf 👥.'); return; }
+  modal(`👥 ${esc(tr.name || 'Reise')} gemeinsam planen`, `<div class="sub" style="margin:-4px 0 10px">Ausgewählte Leute sehen die Reise und können mitplanen: Stationen, Verbindungen, Hotels, Tagespläne. Unterlagen, Fotos und Ausgaben bleiben bei dir.</div>
+    ${ps.map(p => fChk('p_' + p.id, `${(LEUTE_STATUS[p.status] || {}).i || ''} ${esc(p.name)}`, (tr.teilen || []).includes(p.id))).join('')}
+    ${tr.von ? `<div class="sub" style="margin-top:8px">Diese Reise hat ${esc((abgS().peers.find(p => p.id === tr.von) || {}).name || 'jemand')} mit dir geteilt.</div>` : ''}`,
+    v => { tr.teilen = ps.filter(p => v['p_' + p.id]).map(p => p.id); if (!abgS().an) abgS().an = true; save(); render(); setTimeout(() => abgleich(true), 200); }, { saveLabel: 'Fertig' });
 };
 
 /* ---- Einstellungen ---- */
-function abgPeerHtml(p) {
-  const wann = p.zuletzt ? 'zuletzt ' + new Date(p.zuletzt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(p.zuletzt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'noch nichts empfangen';
-  return `<div class="abg-peer">${p.art === 'partner' ? `<input type="color" value="${esc(p.c || '#ff6b9a')}" data-chg="abgFarbe" data-id="${esc(p.id)}" title="Farbe im Kalender">` : '<span class="abg-ic">📱</span>'}
-    <div class="grow"><b>${esc(p.name)}</b><div class="sub">${p.art === 'partner' ? 'Partner · nur anzeigen' : 'Eigenes Gerät'} · ${p.weg ? 'hat die Verbindung beendet' : wann}</div></div>
-    <button type="button" class="btn bad sm" data-act="abgEntfernen" data-id="${esc(p.id)}">Entfernen</button></div>`;
-}
 function abgEinstHtml() {
   const y = abgS(), hat = y.peers.length;
-  return `<div id="abgEinst"><h3>🔄 Abgleich und Partner-Kalender</h3>
-    <div class="sub" style="margin:-4px 0 8px">Teilt Dienste und Termine mit deiner Partnerin und gleicht deine eigenen Geräte ab, Ende-zu-Ende verschlüsselt. <a href="#" data-act="abgInfo">So ist es geschützt</a></div>
+  return `<div id="abgEinst"><h3>🔄 Abgleich und Leute</h3>
+    <div class="sub" style="margin:-4px 0 8px">Leute und eigene Geräte verbindest du über 👥 auf Heute. Alles ist Ende-zu-Ende verschlüsselt. <a href="#" data-act="abgInfo">So ist es geschützt</a></div>
+    <button type="button" class="btn sec sm" data-act="leute" style="margin-bottom:8px">👥 Leute öffnen${hat ? ' (' + y.peers.filter(p => p.ok).length + ')' : ''}</button>
     ${hat ? `<label class="chk"><input type="checkbox" data-chg="abgAn" ${y.an ? 'checked' : ''}><span>Abgleich eingeschaltet (beim Start und beim Schließen)</span></label>` : ''}
-    ${y.peers.map(abgPeerHtml).join('')}
-    <div class="row wrap" style="margin:6px 0 8px"><button type="button" class="btn sec sm" data-act="abgZeigen" data-art="partner">💞 Partner verbinden</button><button type="button" class="btn sec sm" data-act="abgZeigen" data-art="eigen">📱 Eigenes Gerät verbinden</button><button type="button" class="btn sec sm" data-act="abgScannen">📷 QR-Code scannen</button><button type="button" class="btn sec sm" data-act="abgEinfuegen">Code einfügen</button></div>
-    ${hat ? `<div class="row sb" style="align-items:center;margin-bottom:6px"><span class="sub">${y.zuletzt ? 'Zuletzt abgeglichen ' + new Date(y.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Noch nicht abgeglichen'}${y.fehler ? ' · ⚠️ ' + esc(y.fehler) : ''}</span><button type="button" class="btn sm" data-act="abgJetzt">⟳ Jetzt abgleichen</button></div>` : ''}
     ${y.peers.some(p => p.art === 'eigen') ? `<div class="sub" style="margin:6px 0 4px">Mit eigenen Geräten abgleichen:</div>${Object.entries(ABG_REITER).map(([r, o]) => `<label class="chk"><input type="checkbox" data-chg="abgReiter" data-r="${r}" ${y.reiter[r] ? 'checked' : ''}><span>${o.n}</span></label>`).join('')}<div class="sub" style="margin:-2px 0 10px">Fotos und Dokumente bleiben immer auf dem Gerät.</div>` : ''}
   </div>`;
 }
 function abgEinstNeu() { const el = document.getElementById('abgEinst'); if (el) el.outerHTML = abgEinstHtml(); }
 
-/* ---- Partner im Kalender und auf Heute (nur anzeigen) ---- */
+/* ---- Leute im Kalender und auf Heute (nur anzeigen) ---- */
 function abgPartnerItems(d) {
   const out = [];
   for (const pid in S.partner || {}) {
-    // Auch auf eigenen Geräten, die den Partner-Kalender nur über den eigenen Abgleich bekommen
+    // Auch auf eigenen Geräten, die die Kalender der Leute nur über den eigenen Abgleich bekommen
     const P = S.partner[pid], p = abgS().peers.find(q => q.id === pid) || {}; if (!P || !P.e) continue;
     const c = p.c || P.c || '#ff6b9a', wer = (p.name || P.name || 'Partner').split(' ')[0];
     const s = P.e['sh|' + d]; if (s) out.push({ k: 'pt', t: `${wer}: ${s.name}${s.start ? ` ${s.start}–${s.end}` : ''}`, c, code: s.code ? '♥' + s.code : '' });
     const a = P.e['ab|' + d]; if (a) out.push({ k: 'pt', t: `${wer}: ${a.name}`, c, code: a.code ? '♥' + a.code : '' });
     for (const key in P.e) {
-      const e = P.e[key];
-      if (key.startsWith('ev|')) { if (evOccurs({ date: e.date, rep: e.rep, until: e.until }, d)) out.push({ k: 'pt', t: `${wer}: ${e.t}`, time: e.time, end: e.end, c, cat: 'Partner' }); }
-      else if (key.startsWith('se|')) { if (d >= e.date && d <= (e.to || e.date)) out.push({ k: 'pt', t: `${wer}: ${e.t}`, time: e.time, end: e.end, c, cat: 'Partner' }); }
+      const e = P.e[key], pre = key.slice(0, 3);
+      if (pre === 'ev|') { if (evOccurs({ date: e.date, rep: e.rep, until: e.until }, d)) out.push({ k: 'pt', t: `${wer}: ${e.t}`, time: e.time, end: e.end, c, cat: wer }); }
+      else if (pre === 'se|' || pre === 'ss|') { if (d >= e.date && d <= (e.to || e.date)) out.push({ k: 'pt', t: `${wer}: ${e.t}`, time: e.time, end: e.end, c, cat: wer }); }
+      else if (pre === 'wo|') { if (e.date === d) out.push({ k: 'pt', t: `${wer}: 🏃 ${e.name || e.sart || 'Training'}${e.dist ? ' ' + dec(e.dist, 1) + ' km' : ''}`, c, cat: wer }); }
+      else if (pre === 'fi|') { if (e.date === d) out.push({ k: 'pt', t: `${wer}: ${e.t}`, c, cat: wer }); }
     }
   }
   return out;
@@ -27006,7 +27186,7 @@ if (typeof dayItems === 'function') {
 }
 
 /* ---- Start ---- */
-setTimeout(() => { try { const y = abgS(); if (y.an && y.peers.some(p => p.ok)) abgleich(true); } catch (e) {} }, 2500);
+setTimeout(() => { try { const y = abgS(); save(); if (y.an && y.peers.some(p => p.ok)) abgleich(true); } catch (e) {} }, 2500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { const y = abgS(); if (y.an && y.peers.some(p => p.ok)) abgleich(true); } catch (e) {} } });
 
 </script>
