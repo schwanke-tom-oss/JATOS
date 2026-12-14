@@ -1,0 +1,38 @@
+/* V172 Design-Paket 2 (rz2) */
+/* 1. Eine Akzentfarbe je Reiter */
+html{--akz:#f5c542}
+html[data-rz2=finanzen]{--akz:#3ecf8e}html[data-rz2=arbeit]{--akz:#5b8cff}html[data-rz2=planung]{--akz:#b07cff}
+html[data-rz2=sport],html[data-rz2=fitness]{--akz:#ff7a59}html[data-rz2=reisen]{--akz:#38c6f4}html[data-rz2=spiel]{--akz:#ff6b9a}
+html.g2 #app .seg button.on{background:color-mix(in srgb,var(--akz) 20%,transparent);border-color:color-mix(in srgb,var(--akz) 55%,transparent);color:#fff}
+html.g2 #app .rz2-tag .rz2-kopf span{color:var(--akz)}
+/* 2. Karte „Dein Tag“ */
+#app .rz2-tag{padding:14px 14px 6px;display:block}
+#app .rz2-tag .rz2-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}
+#app .rz2-tag .rz2-kopf span{font-weight:700;font-size:15px;letter-spacing:.2px}
+#app .rz2-tag .rz2-kopf small{font-size:12px;color:var(--tx2)}
+#app .rz2-tag>.rz2-teil{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:10px 2px!important;border-radius:0!important;border-top:1px solid rgba(255,255,255,.06)!important}
+#app .rz2-tag>.rz2-teil:first-of-type{border-top:0!important}
+/* 3. Kleinere Burg: weniger Himmel */
+.pxszene.rz2-klein-f{aspect-ratio:201/172}
+.pxszene.rz2-klein-b{aspect-ratio:201/180}
+.pxszene.rz2-klein-b canvas{margin-top:calc(-70 / 201 * 100%)}
+/* 4. Wetter-Zubehör */
+.rz2-wx{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:3;transition:opacity .3s;image-rendering:pixelated}
+.rz2-wx svg{display:block}
+/* 5. Taler-Regen */
+.rz2-taler{position:absolute;top:-12px;width:9px;height:9px;background:#f5c542;box-shadow:inset -2px -2px 0 #c99a1e,0 0 0 1px #14142b;z-index:4;pointer-events:none;animation:rz2Fall 2s steps(20) forwards}
+@keyframes rz2Fall{0%{transform:translateY(0);opacity:1}85%{opacity:1}100%{transform:translateY(340px);opacity:0}}
+/* 8. Abhaken: Geist schrumpft weg */
+.rz2-geist{position:fixed;z-index:70;pointer-events:none;margin:0!important;box-sizing:border-box;animation:rz2Weg .42s cubic-bezier(.4,0,.2,1) forwards;transform-origin:50% 50%}
+@keyframes rz2Weg{0%{transform:scale(1);opacity:.9}100%{transform:scale(.86);opacity:0}}
+.rz2-hap{position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+/* 9. Weiche Reiterwechsel */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html[data-rz2dir=vor]::view-transition-new(root){animation-name:rz2InR}
+html[data-rz2dir=zur]::view-transition-new(root){animation-name:rz2InL}
+::view-transition-old(root){animation-name:rz2Aus}
+@keyframes rz2InR{from{opacity:0;transform:translateX(18px)}}
+@keyframes rz2InL{from{opacity:0;transform:translateX(-18px)}}
+@keyframes rz2Aus{to{opacity:0}}
+html.kd-ruhig .rz2-wx,html.kd-ruhig .rz2-taler{display:none}
+@media (prefers-reduced-motion:reduce){.rz2-wx,.rz2-taler,.rz2-geist{display:none}}
