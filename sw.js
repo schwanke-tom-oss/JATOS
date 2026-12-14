@@ -2,7 +2,7 @@
 // Es werden keine Daten verschickt; der Speicher der Einträge liegt ausschließlich im Gerät.
 // Updates nur auf Wunsch: Ein neues Update wird nur installiert, wenn in den Einstellungen
 // „Nach Update suchen“ gedrückt wurde (Freigabe für 10 Minuten in IndexedDB).
-const V = 168, C = 'alltagsplaner-v' + V;
+const V = 169, C = 'alltagsplaner-v' + V;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './ocr/worker.min.js', './ocr/tesseract-core-simd-lstm.js', './ocr/tesseract-core-simd-lstm.wasm', './ocr/deu.traineddata.gz'];
 function freigabe() {
   return new Promise(res => {
@@ -33,6 +33,8 @@ self.addEventListener('fetch', e => {
   // Einzige Ausnahme: Kurse, und nur wenn in den Einstellungen „Nur Finanzkurse“ gewählt ist (die App prüft das vor jeder Anfrage):
   // die öffentliche Kursdatei im eigenen GitHub-Projekt und, nur mit eigenem Schlüssel, die beiden Kursdienste
   if (u.href.startsWith('https://raw.githubusercontent.com/schwanke-tom-oss/JATOS/kurse/')) return;
+  // Briefkasten für Abgleich und Partner-Kalender (nur verschlüsselte Päckchen, nur wenn eingeschaltet)
+  if (u.origin === 'https://briefkasten.jatos-post.workers.dev') return;
   if (u.origin === 'https://api.twelvedata.com' || u.origin === 'https://www.alphavantage.co') return;
   if (u.origin !== location.origin) { e.respondWith(new Response('', { status: 403 })); return; }
   // Alles kommt aus dem Speicher auf dem Gerät, nie aus dem Netz
