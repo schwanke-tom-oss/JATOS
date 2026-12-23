@@ -1,0 +1,7 @@
+{
+  "icon": "paintpalette.fill",
+  "color": "blue",
+  "name": "Mein Tag Farbtest",
+  "version": "1.0.0",
+  "description": "Zeigt ein Bild mit Beispielwerten in voller Farbe, auch im Stil Klar."
+}
