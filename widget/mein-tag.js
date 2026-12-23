@@ -4,7 +4,10 @@
 
 // ---------- Einstellungen ----------
 const ORT = { lat: 52.52, lon: 13.4 }            // Wetter: Berlin
-const BREITE = 342, HOEHE = 554                  // Größe des Widgets in Punkten
+const BREITE = 350, HOEHE = 566, MASS = BREITE / 342   // Größe des Widgets in Punkten (iPhone 18 Pro)
+const GLAS = String(args.widgetParameter || "").trim().toLowerCase() === "glas"   // für den farblosen Homebildschirm
+const QUELLE = "https://raw.githubusercontent.com/schwanke-tom-oss/JATOS/claude/project-thread-bn6owy/widget/"
+const LETZTES = GLAS ? "letztes-glas.png" : "letztes.jpg"
 const TIMER_SCHRIFT = "DINCondensed-Bold", TIMER_GROESSE = 29
 const FEEDS = [                                  // alt = so viele Stunden darf eine Meldung alt sein
   { thema: "Polizei", url: "https://www.berlin.de/polizei/polizeimeldungen/index.php/rss", alt: 48 },
@@ -145,16 +148,18 @@ function healthAnnehmen(text) {
 }
 
 // ---------- Bild malen ----------
+// Scriptable verkleinert große Bilder im Widget auf etwa 500 Pixel. In der Auflösung des Bildschirms gezeichnet bleibt es scharf.
+function scharf(b) { const z = new DrawContext(); z.size = new Size(BREITE, HOEHE); z.respectScreenScale = true; z.opaque = !GLAS; z.drawImageInRect(b, new Rect(0, 0, BREITE, HOEHE)); return z.getImage() }
 async function maleBild(ohneTimer) {
   const jatos = lies("jatos.json")
   const [wetter, feeds, strava, kurse] = await Promise.all([holeWetter(), holeNachrichten(), holeStrava(), frisch("kurse", 8, async () => { const k = await hole(KURSE); if (!k.k) throw new Error("keine Kurse"); return k })])
   const roh = { jetzt: jetzt.toISOString(), jatos, wetter, feeds, strava, kurse: kurse && kurse.w, merk: lies("depottag.json"), health: lies("health.json") }
   const web = new WebView(); await web.loadHTML(await bildSeite())
-  const a = JSON.parse(await web.evaluateJavaScript(`(async () => { try { completion(JSON.stringify(await MeinTag.malen(${JSON.stringify(roh)}, 1026, ${!!ohneTimer}))) } catch (e) { completion(JSON.stringify({ kaputt: String(e && e.message || e) })) } })(); null`, true))
+  const a = JSON.parse(await web.evaluateJavaScript(`(async () => { try { completion(JSON.stringify(await MeinTag.malen(${JSON.stringify(roh)}, 1050, ${!!ohneTimer}, ${GLAS}))) } catch (e) { completion(JSON.stringify({ kaputt: String(e && e.message || e) })) } })(); null`, true))
   if (a.kaputt || !a.png) throw new Error(a.kaputt || "kein Bild")
   if (a.merk) merke("depottag.json", a.merk)
   for (const k in a.fehler) melde("Bild: " + k, false, a.fehler[k])
-  const bild = Image.fromData(Data.fromBase64String(a.png)); lokal.writeImage(pfad("letztes.jpg"), bild)
+  const bild = Image.fromData(Data.fromBase64String(a.png)); lokal.writeImage(pfad(LETZTES), bild)
   return { bild, timer: a.timer, lauf: strava && strava.lauf && strava.lauf.id }
 }
 
@@ -173,30 +178,41 @@ async function baueWidget() {
   let naechste = jetzt.getTime() + 15 * 6e4, o
   try { o = await maleBild(true) } catch (e) {
     melde("Bild", false, e.message || e)
-    if (!lokal.fileExists(pfad("letztes.jpg"))) return hinweis("Das Bild fehlt", String(e.message || e))
-    w.backgroundImage = lokal.readImage(pfad("letztes.jpg")); w.refreshAfterDate = new Date(jetzt.getTime() + 5 * 6e4); return w
+    if (!lokal.fileExists(pfad(LETZTES))) return hinweis("Das Bild fehlt", String(e.message || e))
+    const alt = scharf(lokal.readImage(pfad(LETZTES))); if (GLAS) { const s = w.addStack(); s.size = new Size(BREITE, HOEHE); s.backgroundImage = alt; s.addSpacer() } else w.backgroundImage = alt; w.refreshAfterDate = new Date(jetzt.getTime() + 5 * 6e4); return w
   }
-  w.backgroundImage = o.bild
+  // Farbig: das Bild ist der Hintergrund. Glas: das iPhone wirft Hintergründe weg, darum liegt das Bild dort in einer Lage im Inhalt.
+  let f = w
+  if (GLAS) { f = w.addStack(); f.size = new Size(BREITE, HOEHE); f.layoutVertically(); f.backgroundImage = scharf(o.bild) } else w.backgroundImage = scharf(o.bild)
   // Durchsichtige Lage über dem Bild: der mitlaufende Timer und der Lauf zum Antippen
-  const lage = Object.assign({ x: 0, y: 0 }, lies("lage.json")), zeile = 34, yLauf = 272, hLauf = 92
-  const oben = o.timer ? Math.max(0, o.timer.y - 26 + lage.y) : 160
-  w.addSpacer(oben)
-  const t = w.addStack(); t.size = new Size(BREITE, zeile); t.layoutHorizontally(); t.centerAlignContent(); t.addSpacer()
+  const lage = Object.assign({ x: 0, y: 0 }, lies("lage.json")), zeile = 34, yLauf = 272 * MASS, hLauf = 92
+  const oben = o.timer ? Math.max(0, o.timer.y * MASS - 26 + lage.y) : 160
+  f.addSpacer(oben)
+  const t = f.addStack(); t.size = new Size(BREITE, zeile); t.layoutHorizontally(); t.centerAlignContent(); t.addSpacer()
   if (o.timer) {
     const ziel = new Date(jetzt); ziel.setSeconds(0, 0); const ende = new Date(ziel.getTime() + o.timer.minuten * 6e4)
     const k = t.addStack(); k.size = new Size(110, zeile); k.centerAlignContent(); k.addSpacer()
     const d = k.addDate(ende); d.applyTimerStyle(); d.font = new Font(TIMER_SCHRIFT, TIMER_GROESSE); d.textColor = Color.white(); d.rightAlignText(); d.lineLimit = 1; d.minimumScaleFactor = .7
-    t.addSpacer(Math.max(0, BREITE - o.timer.x - lage.x))
+    t.addSpacer(Math.max(0, BREITE - o.timer.x * MASS - lage.x))
     naechste = Math.min(naechste, Math.max(ende.getTime() + 2000, jetzt.getTime() + 6e4))
   }
-  w.addSpacer(Math.max(0, yLauf - oben - zeile))
-  const l = w.addStack(); l.size = new Size(BREITE, hLauf); l.addSpacer(); if (o.lauf) l.url = "https://www.strava.com/activities/" + o.lauf
-  w.addSpacer()
+  f.addSpacer(Math.max(0, yLauf - oben - zeile))
+  const l = f.addStack(); l.size = new Size(BREITE, hLauf); l.addSpacer(); if (o.lauf) l.url = "https://www.strava.com/activities/" + o.lauf
+  f.addSpacer()
   w.refreshAfterDate = new Date(naechste)
   return w
 }
 
 // ---------- Menü in der App ----------
+async function neueFassung() {
+  try {
+    const s = await hole(QUELLE + "mein-tag.js?" + Date.now(), "text"), b = await hole(QUELLE + "bild.html?" + Date.now(), "text")
+    if (!s.startsWith("// Mein Tag") || !b.includes("MeinTag")) throw new Error("Die Dateien sind nicht vollständig.")
+    let w = lokal; try { w = FileManager.iCloud(); w.documentsDirectory() } catch (e) { w = lokal }
+    const d = w.documentsDirectory(); w.writeString(w.joinPath(d, "bild.html"), b); lokal.writeString(pfad("bild.html"), b); w.writeString(w.joinPath(d, Script.name() + ".js"), s)
+    await sag("Neue Fassung ist da", "Öffne Mein Tag jetzt noch einmal.")
+  } catch (e) { await sag("Das hat nicht geklappt", e.message) }
+}
 async function sag(titel, text) { const a = new Alert(); a.title = titel; a.message = text; a.addAction("OK"); await a.presentAlert() }
 async function vorschau() { const w = await baueWidget(); if (w.presentExtraLargePortrait) await w.presentExtraLargePortrait(); else await w.presentLarge() }
 async function pruefen() {
@@ -212,10 +228,11 @@ async function timerSchieben() {
   const z = i => parseFloat(a.textFieldValue(i).replace(",", ".")) || 0; merke("lage.json", { x: z(0), y: z(1) }); await vorschau()
 }
 async function menue() {
-  const a = new Alert(); a.title = "Mein Tag"; const p = ["Vorschau zeigen", "Alles prüfen", stravaDa() ? "Strava neu verbinden" : "Strava verbinden", "Timer verschieben", "JATOS-Daten aus der Zwischenablage"]
+  const a = new Alert(); a.title = "Mein Tag"; const p = ["Vorschau zeigen", "Alles prüfen", stravaDa() ? "Strava neu verbinden" : "Strava verbinden", "Timer verschieben", "JATOS-Daten aus der Zwischenablage", "Neue Fassung holen"]
   p.forEach(x => a.addAction(x)); a.addCancelAction("Schließen")
   const n = await a.presentSheet()
   if (n === 0) await vorschau(); if (n === 1) await pruefen(); if (n === 2) await stravaVerbinden(); if (n === 3) await timerSchieben()
+  if (n === 5) await neueFassung()
   if (n === 4) { try { jatosAnnehmen(String(Pasteboard.pasteString() || "").replace(/^.*daten=/, "")); await sag("Angekommen", "Dein Widget nutzt jetzt die neuen Daten."); await vorschau() } catch (e) { await sag("Das hat nicht geklappt", "In der Zwischenablage liegen keine Daten von JATOS.") } }
 }
 

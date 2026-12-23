@@ -2227,7 +2227,7 @@ window.MeinTag = (() => {
     return { d, v: { licht: H.tag ? 'a' : 'c' }, merk: p && p.merk, fehler: F };
   }
   /* Malt das Widget und gibt PNG als Base64 zurück. nurBild = Timer weglassen, er kommt echt vom iPhone. */
-  async function malen(r, px, ohneTimer) {
+  async function malen(r, px, ohneTimer, glas) {
     await W4.bereit(); r.adler = r.adler || window.ADLER; const o = bauen(r); let s = W4.svg(o.d, { v: o.v, ecke: 0 }), R = W4.rest(o.d.dienst);
     const t = s.match(/<text class="timer"[^>]*>/), timer = t && R.live ? { sek: 0, minuten: R.min, x: +t[0].match(/ x="([\d.]+)"/)[1], y: +t[0].match(/ y="([\d.]+)"/)[1] } : null;
     if (ohneTimer) s = s.replace(/<text class="timer"[^>]*>[^<]*<\/text>/, '');
@@ -2236,7 +2236,10 @@ window.MeinTag = (() => {
     const c = document.createElement('canvas'); c.width = px; c.height = h; const g = c.getContext('2d');
     /* Safari malt eingebettete Schriften und Bilder erst beim zweiten Mal sicher mit */
     for (let i = 0; i < 4; i++) { g.clearRect(0, 0, px, h); g.drawImage(b, 0, 0, px, h); await new Promise(f => setTimeout(f, i < 3 ? 160 : 0)); }
-    URL.revokeObjectURL(u); return { png: c.toDataURL('image/jpeg', .95).split(',')[1], timer, merk: o.merk, fehler: o.fehler };
+    URL.revokeObjectURL(u);
+    /* Glas: für den farblosen Homebildschirm. Hell bleibt weiß, Dunkel wird durchsichtig. */
+    if (glas) { const D = g.getImageData(0, 0, px, h), a = D.data; for (let i = 0; i < a.length; i += 4) { const m = Math.max(a[i], a[i + 1], a[i + 2]) / 255; a[i] = a[i + 1] = a[i + 2] = 255; a[i + 3] = m < .1 ? m * 90 : Math.min(255, 9 + (m - .1) / .9 * 262); } g.putImageData(D, 0, 0); }
+    return { png: (glas ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .96)).split(',')[1], timer, merk: o.merk, fehler: o.fehler };
   }
   return { bauen, malen, healthText, strecke };
 })();
