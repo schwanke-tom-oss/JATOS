@@ -1,0 +1,7 @@
+{
+  "icon": "calendar",
+  "color": "blue",
+  "name": "Mein Tag Blau",
+  "version": "1.0.0",
+  "description": "Zeigt das Bild von Mein Tag (Scriptable) in voller Farbe auf dem Homebildschirm."
+}
