@@ -6711,7 +6711,7 @@ ACT.settings = () => {
     <div class="sub" style="margin:-4px 0 10px">„Passend zu meinem Beruf“ zieht JATOS automatisch das Outfit deines Berufs an, zum Beispiel Polizei oder Arzt.</div>
     <div class="grid2">${fSel('scP', 'Himmel ansehen: Tageszeit', [['', 'wie jetzt'], ['morgen', 'Morgen'], ['tag', 'Tag'], ['abend', 'Abend'], ['nacht', 'Nacht']], UI.sceneOverride ? UI.sceneOverride.phase : '')}${fSel('scS', 'Jahreszeit', [['', 'wie jetzt'], ['fruehling', 'Frühling'], ['sommer', 'Sommer'], ['herbst', 'Herbst'], ['winter', 'Winter']], UI.sceneOverride ? UI.sceneOverride.season : '')}</div>
     ${fSel('scW', 'Himmel ansehen: Wetter', [['', 'wie jetzt'], ['sonne', 'Klar'], ['wolkig', 'Bewölkt'], ['regen', 'Regen'], ['gewitter', 'Gewitter'], ['schnee', 'Schnee'], ['nebel', 'Nebel'], ['regenbogen', 'Regenbogen']], UI.sceneOverride && UI.sceneOverride.wetter || '')}
-    ${typeof abgEinstHtml === 'function' ? abgEinstHtml() : ''}${typeof undoEinstHtml === 'function' ? undoEinstHtml() : ''}${kursEinstHtml()}
+    ${typeof abgEinstHtml === 'function' ? abgEinstHtml() : ''}${typeof wgEinstHtml === 'function' ? wgEinstHtml() : ''}${typeof undoEinstHtml === 'function' ? undoEinstHtml() : ''}${kursEinstHtml()}
     <h3>Daten</h3>
     <div class="sub" style="margin-bottom:8px">${typeof rhSichText === 'function' ? '<b>' + rhSichText() + '.</b> ' : ''}Alle Daten liegen nur auf diesem Gerät. Zum Übertragen auf ein anderes Gerät: Sichern, Datei per AirDrop/WhatsApp schicken und dort importieren.</div>
     <div class="row wrap"><button type="button" class="btn sec sm" data-act="heuteAnpassen">Heute anpassen</button><button type="button" class="btn sec sm" data-act="export">Sicherung exportieren</button><button type="button" class="btn sec sm" data-act="import">Sicherung importieren</button><button type="button" class="btn sec sm" data-act="rhIcs">📅 Dienste als Kalender</button><button type="button" class="btn bad sm" data-act="wipe">Alles löschen</button></div>
@@ -22903,7 +22903,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 172;
+const APP_V = 173;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -27582,6 +27582,38 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   setTimeout(() => { try { akzent(); burgGroesse(); deinTag(); wxStart(); momente(); } catch (e) {} }, 3200);
   window.JATOS_RZ2 = { momente, muenzen, wetterTeil, deinTag };
 })();
+
+</script>
+<script>
+/* iPhone-Widget „Mein Tag“ (V173): übergibt auf Knopfdruck eine kleine Auswahl an die App Scriptable auf demselben iPhone.
+   Es geht nichts ins Internet. Nicht dabei: Kontostände, Buchungen, Namen, Notizen, Laufstrecken. */
+function wgDaten() {
+  const t = today(), ab = addD(t, -7), bis = addD(t, 42), dienste = {}, urlaub = [], termine = [], hm = m => pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
+  for (let d = ab; d <= bis; d = addD(d, 1)) {
+    const a = S.abs[d], s = S.shifts[d];
+    if (a && (a.type === 'U' || a.type === 'S')) { urlaub.push(d); continue; }
+    if (a && !(a.type === 'Z' && (a.hours || a.von))) continue;                 // Teil-Ausgleich: der Dienst bleibt stehen
+    const sp = s && shiftSpan(d, s, true), ty = s && stype(s.type);
+    if (sp && ty) dienste[d] = { n: ty.name || ty.code || 'Dienst', von: hm(sp.a), bis: hm(sp.b) };
+  }
+  for (let d = t; d <= addD(t, 14); d = addD(d, 1)) for (const e of S.events || []) if (evOccurs(e, d)) termine.push({ d, t: String(e.title || 'Termin').slice(0, 40), von: e.time || '', bis: e.endTime || '' });
+  const depot = (S.depot || []).map(p => [kursKey(p), Math.round(dpQty(p) * 1e6) / 1e6, Math.round((p.value || 0) * 100) / 100]).filter(p => p[0] && p[1] > 0);
+  const jahr = t.slice(0, 4), tage = {}; let lauf = null;
+  for (const w of S.workouts || []) { if (!w.date || w.date > t) continue; const km = w.kind === 'lauf' ? +w.dist || 0 : 0;
+    if (w.date.slice(0, 4) === jahr) { const x = tage[w.date] = tage[w.date] || [w.date, 0, 0]; x[1] += Math.round(woDauer(w) / 60); x[2] = Math.round((x[2] + km) * 10) / 10; }
+    if (km && (!lauf || w.date >= lauf.d)) lauf = { d: w.date, km: Math.round(km * 100) / 100, s: Math.round(w.dur || 0) }; }
+  const health = {}; for (const k of ['ruhepuls', 'hrv', 'atem', 'vo2', 'gewicht']) { const r = hlReihe(k, addD(t, -365)).filter(x => isFinite(x.y)).slice(-14); if (r.length) health[k] = r.map(x => [x.x, Math.round(x.y * 10) / 10]); }
+  const n = new Date();
+  return { v: 1, am: t + 'T' + pad(n.getHours()) + ':' + pad(n.getMinutes()), ende: bis, dienste, urlaub, termine: termine.slice(0, 60), depot, tage: Object.values(tage), lauf, health };
+}
+function wgText() { let b = ''; for (const c of new TextEncoder().encode(JSON.stringify(wgDaten()))) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function wgEinstHtml() {
+  return `<h3 style="margin:14px 0 6px">iPhone-Widget „Mein Tag“</h3>
+    <div class="sub" style="margin-bottom:8px">Schickt Dienste, Urlaub, Termine, Depot-Stückzahlen, Trainingstage und Körperwerte an die App Scriptable auf diesem iPhone. Nichts davon geht ins Internet.${S.settings.wgAm ? ' Zuletzt: ' + fmtD(S.settings.wgAm.slice(0, 10)) + ', ' + S.settings.wgAm.slice(11) + ' Uhr.' : ''}</div>
+    <div class="row wrap" style="margin-bottom:12px"><button type="button" class="btn sm" data-act="wgSenden">📲 Widget aktualisieren</button><button type="button" class="btn sec sm" data-act="wgKopieren">Daten kopieren</button></div>`;
+}
+ACT.wgSenden = () => { const x = wgText(); S.settings.wgAm = wgDaten().am; save(); location.href = 'scriptable:///run?scriptName=' + encodeURIComponent('Mein Tag') + '&daten=' + x; };
+ACT.wgKopieren = async () => { try { await navigator.clipboard.writeText(wgText()); toast('Kopiert. Jetzt in Scriptable „Mein Tag“ öffnen und „JATOS-Daten aus der Zwischenablage“ antippen.'); } catch (e) { toast('Kopieren hat nicht geklappt'); } };
 
 </script>
 </body>
