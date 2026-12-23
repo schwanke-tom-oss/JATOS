@@ -4,7 +4,6 @@
 
 // ---------- Einstellungen ----------
 const ORT = { lat: 52.52, lon: 13.4 }            // Wetter: Berlin
-const BREITE = 350, HOEHE = 566, MASS = BREITE / 342   // Größe des Widgets in Punkten (iPhone 18 Pro)
 const GLAS = String(args.widgetParameter || "").trim().toLowerCase() === "glas"   // für den farblosen Homebildschirm
 const QUELLE = "https://raw.githubusercontent.com/schwanke-tom-oss/JATOS/claude/project-thread-bn6owy/widget/"
 const LETZTES = GLAS ? "letztes-glas.png" : "letztes.jpg"
@@ -26,6 +25,9 @@ if (!lokal.fileExists(ORDNER)) lokal.createDirectory(ORDNER, true)
 const pfad = n => lokal.joinPath(ORDNER, n)
 function lies(n) { try { return lokal.fileExists(pfad(n)) ? JSON.parse(lokal.readString(pfad(n))) : null } catch (e) { return null } }
 function merke(n, w) { lokal.writeString(pfad(n), JSON.stringify(w)) }
+// Größe des Widgets in Punkten (iPhone 18 Pro, am Bildschirmfoto gemessen). Große Symbole ohne Namen machen das Widget breiter und niedriger.
+const GROSSE_SYMBOLE = (lies("groesse.json") || { gross: true }).gross
+const BREITE = GROSSE_SYMBOLE ? 359.5 : 350, HOEHE = GROSSE_SYMBOLE ? 549 : 566, MX = BREITE / 342, MY = HOEHE / 554
 const jetzt = new Date(), H = 36e5
 const zwei = n => String(n).padStart(2, "0")
 const tagText = d => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`
@@ -155,7 +157,7 @@ async function maleBild(ohneTimer) {
   const [wetter, feeds, strava, kurse] = await Promise.all([holeWetter(), holeNachrichten(), holeStrava(), frisch("kurse", 8, async () => { const k = await hole(KURSE); if (!k.k) throw new Error("keine Kurse"); return k })])
   const roh = { jetzt: jetzt.toISOString(), jatos, wetter, feeds, strava, kurse: kurse && kurse.w, merk: lies("depottag.json"), health: lies("health.json") }
   const web = new WebView(); await web.loadHTML(await bildSeite())
-  const a = JSON.parse(await web.evaluateJavaScript(`(async () => { try { completion(JSON.stringify(await MeinTag.malen(${JSON.stringify(roh)}, 1050, ${!!ohneTimer}, ${GLAS}))) } catch (e) { completion(JSON.stringify({ kaputt: String(e && e.message || e) })) } })(); null`, true))
+  const a = JSON.parse(await web.evaluateJavaScript(`(async () => { try { completion(JSON.stringify(await MeinTag.malen(${JSON.stringify(roh)}, 1050, ${!!ohneTimer}, ${GLAS}, ${Math.round(1050 * HOEHE / BREITE)}, ${!!lies("hinter.json")}))) } catch (e) { completion(JSON.stringify({ kaputt: String(e && e.message || e) })) } })(); null`, true))
   if (a.kaputt || !a.png) throw new Error(a.kaputt || "kein Bild")
   if (a.merk) merke("depottag.json", a.merk)
   for (const k in a.fehler) melde("Bild: " + k, false, a.fehler[k])
@@ -185,15 +187,15 @@ async function baueWidget() {
   let f = w
   if (GLAS) { f = w.addStack(); f.size = new Size(BREITE, HOEHE); f.layoutVertically(); f.backgroundImage = scharf(o.bild) } else w.backgroundImage = scharf(o.bild)
   // Durchsichtige Lage über dem Bild: der mitlaufende Timer und der Lauf zum Antippen
-  const lage = Object.assign({ x: 0, y: 0 }, lies("lage.json")), zeile = 34, yLauf = 272 * MASS, hLauf = 92
-  const oben = o.timer ? Math.max(0, o.timer.y * MASS - 26 + lage.y) : 160
+  const lage = Object.assign({ x: 0, y: 0 }, lies("lage.json")), zeile = 34, yLauf = 272 * MY, hLauf = 92
+  const oben = o.timer ? Math.max(0, o.timer.y * MY - 26 + lage.y) : 160
   f.addSpacer(oben)
   const t = f.addStack(); t.size = new Size(BREITE, zeile); t.layoutHorizontally(); t.centerAlignContent(); t.addSpacer()
   if (o.timer) {
     const ziel = new Date(jetzt); ziel.setSeconds(0, 0); const ende = new Date(ziel.getTime() + o.timer.minuten * 6e4)
     const k = t.addStack(); k.size = new Size(110, zeile); k.centerAlignContent(); k.addSpacer()
     const d = k.addDate(ende); d.applyTimerStyle(); d.font = new Font(TIMER_SCHRIFT, TIMER_GROESSE); d.textColor = Color.white(); d.rightAlignText(); d.lineLimit = 1; d.minimumScaleFactor = .7
-    t.addSpacer(Math.max(0, BREITE - o.timer.x * MASS - lage.x))
+    t.addSpacer(Math.max(0, BREITE - o.timer.x * MX - lage.x))
     naechste = Math.min(naechste, Math.max(ende.getTime() + 2000, jetzt.getTime() + 6e4))
   }
   f.addSpacer(Math.max(0, yLauf - oben - zeile))
@@ -227,12 +229,29 @@ async function timerSchieben() {
   if (await a.presentAlert() < 0) return
   const z = i => parseFloat(a.textFieldValue(i).replace(",", ".")) || 0; merke("lage.json", { x: z(0), y: z(1) }); await vorschau()
 }
+async function groesse() {
+  const a = new Alert(); a.title = "Wie sehen deine App-Symbole aus?"; a.message = "Danach richtet sich die Größe des Widgets."; a.addAction("Groß, ohne Namen"); a.addAction("Normal, mit Namen"); a.addCancelAction("Abbrechen")
+  const n = await a.presentAlert(); if (n < 0) return
+  merke("groesse.json", { gross: n === 0 }); await sag("Gespeichert", "Das Widget passt sich beim nächsten Laden an.")
+}
+// Blaues Hintergrundbild: liegt genau hinter dem Widget, wenn es ganz oben auf der Seite steht. Maße in Pixeln bei 1206 x 2622.
+async function hintergrund() {
+  try {
+    const p = Device.screenResolution(), b = Math.min(p.width, p.height), h = Math.max(p.width, p.height), k = b / 1206
+    const f = (GROSSE_SYMBOLE ? [64, 268, 1078, 1647, 100] : [78, 265, 1050, 1700, 100]).map(x => Math.round(x * k))
+    const web = new WebView(); await web.loadHTML(await bildSeite())
+    const o = await web.evaluateJavaScript(`(async () => { try { completion(await MeinTag.hinter(${b}, ${h}, ${f.join(", ")})) } catch (e) { completion("!" + (e && e.message || e)) } })(); null`, true)
+    if (!o || o[0] === "!") throw new Error(o ? o.slice(1) : "kein Bild")
+    Photos.save(Image.fromData(Data.fromBase64String(o))); merke("hinter.json", { an: true })
+    await sag("In deinen Fotos", "Nimm das neue Bild jetzt als Hintergrund für den Homebildschirm, ohne Weichzeichnen und ohne es zu verschieben.")
+  } catch (e) { await sag("Das hat nicht geklappt", e.message || String(e)) }
+}
 async function menue() {
-  const a = new Alert(); a.title = "Mein Tag"; const p = ["Vorschau zeigen", "Alles prüfen", stravaDa() ? "Strava neu verbinden" : "Strava verbinden", "Timer verschieben", "JATOS-Daten aus der Zwischenablage", "Neue Fassung holen"]
+  const a = new Alert(); a.title = "Mein Tag"; const p = ["Vorschau zeigen", "Alles prüfen", stravaDa() ? "Strava neu verbinden" : "Strava verbinden", "Timer verschieben", "JATOS-Daten aus der Zwischenablage", "Neue Fassung holen", "Blauen Hintergrund sichern", "Widget-Größe"]
   p.forEach(x => a.addAction(x)); a.addCancelAction("Schließen")
   const n = await a.presentSheet()
   if (n === 0) await vorschau(); if (n === 1) await pruefen(); if (n === 2) await stravaVerbinden(); if (n === 3) await timerSchieben()
-  if (n === 5) await neueFassung()
+  if (n === 5) await neueFassung(); if (n === 6) await hintergrund(); if (n === 7) await groesse()
   if (n === 4) { try { jatosAnnehmen(String(Pasteboard.pasteString() || "").replace(/^.*daten=/, "")); await sag("Angekommen", "Dein Widget nutzt jetzt die neuen Daten."); await vorschau() } catch (e) { await sag("Das hat nicht geklappt", "In der Zwischenablage liegen keine Daten von JATOS.") } }
 }
 

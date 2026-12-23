@@ -2001,7 +2001,7 @@ window.W4 = { reihe,
   return `<defs><clipPath id="w4c"><rect width="342" height="554" rx="${o.ecke ?? 28}"/></clipPath>
 <radialGradient id="w4wd"><stop offset="0" stop-color="#030814" stop-opacity=".86"/><stop offset=".55" stop-color="#030814" stop-opacity=".6"/><stop offset="1" stop-color="#030814" stop-opacity="0"/></radialGradient></defs>
 <g clip-path="url(#w4c)"><rect width="342" height="554" fill="#04070d"/>
-${T_licht.svg({ phase: d.phase || 'tag' }, v.licht)}
+${o.ohneLicht ? '' : T_licht.svg({ phase: d.phase || 'tag' }, v.licht)}
 <ellipse cx="184" cy="42" rx="74" ry="50" fill="url(#w4wd)"/><ellipse cx="290" cy="134" rx="92" ry="48" fill="url(#w4wd)"/>
 <image href="${d.adler}" x="${A.x}" y="${A.y - 2}" width="${A.b - 4}"/>
 ${d.depot ? g(0, L.depot, T_depot.svg(Object.assign({ verbergen: true }, d.depot), v.depot)) : ''}
@@ -2227,11 +2227,11 @@ window.MeinTag = (() => {
     return { d, v: { licht: H.tag ? 'a' : 'c' }, merk: p && p.merk, fehler: F };
   }
   /* Malt das Widget und gibt PNG als Base64 zurück. nurBild = Timer weglassen, er kommt echt vom iPhone. */
-  async function malen(r, px, ohneTimer, glas) {
-    await W4.bereit(); r.adler = r.adler || window.ADLER; const o = bauen(r); let s = W4.svg(o.d, { v: o.v, ecke: 0 }), R = W4.rest(o.d.dienst);
+  async function malen(r, px, ohneTimer, glas, ph, blau) {
+    await W4.bereit(); r.adler = r.adler || window.ADLER; const o = bauen(r); let s = W4.svg(o.d, { v: o.v, ecke: 0, ohneLicht: glas && blau }), R = W4.rest(o.d.dienst);
     const t = s.match(/<text class="timer"[^>]*>/), timer = t && R.live ? { sek: 0, minuten: R.min, x: +t[0].match(/ x="([\d.]+)"/)[1], y: +t[0].match(/ y="([\d.]+)"/)[1] } : null;
     if (ohneTimer) s = s.replace(/<text class="timer"[^>]*>[^<]*<\/text>/, '');
-    const h = Math.round(px * 554 / 342), svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${px}" height="${h}" viewBox="0 0 342 554"><style>${window.SCHRIFT}</style>${s}</svg>`;
+    const h = ph || Math.round(px * 554 / 342), svg = `<svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${px}" height="${h}" viewBox="0 0 342 554"><style>${window.SCHRIFT}</style>${s}</svg>`;
     const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), b = new Image(); await new Promise((ja, nein) => { b.onload = ja; b.onerror = () => nein(new Error('Bild lässt sich nicht laden')); b.src = u; });
     const c = document.createElement('canvas'); c.width = px; c.height = h; const g = c.getContext('2d');
     /* Safari malt eingebettete Schriften und Bilder erst beim zweiten Mal sicher mit */
@@ -2241,7 +2241,13 @@ window.MeinTag = (() => {
     if (glas) { const D = g.getImageData(0, 0, px, h), a = D.data; for (let i = 0; i < a.length; i += 4) { const m = Math.max(a[i], a[i + 1], a[i + 2]) / 255; a[i] = a[i + 1] = a[i + 2] = 255; a[i + 3] = m < .1 ? m * 90 : Math.min(255, 9 + (m - .1) / .9 * 262); } g.putImageData(D, 0, 0); }
     return { png: (glas ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .96)).split(',')[1], timer, merk: o.merk, fehler: o.fehler };
   }
-  return { bauen, malen, healthText, strecke };
+  /* Hintergrundbild für den ganzen Bildschirm: schwarz, nur hinter dem Widget blaue Kristalle. Im Stil „Klar“ scheint das Blau durch das Glas. */
+  async function hinter(b, h, x, y, w, hh, ecke) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${b}" height="${h}" viewBox="0 0 ${b} ${h}"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f40b4"/><stop offset=".45" stop-color="#08267c"/><stop offset="1" stop-color="#041650"/></linearGradient><filter id="hw" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.5"/></filter><mask id="hm"><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${hh - 8}" rx="${ecke}" fill="#fff" filter="url(#hw)"/></mask></defs><rect width="${b}" height="${h}" fill="#000"/><g mask="url(#hm)"><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#hg)"/><svg x="${x}" y="${y}" width="${w}" height="${hh}" viewBox="0 0 342 554" preserveAspectRatio="none"><g style="mix-blend-mode:screen">${T_licht.svg({ phase: 'tag' }, 'a')}</g></svg></g></svg>`;
+    const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), i = new Image(); await new Promise((ja, nein) => { i.onload = ja; i.onerror = () => nein(new Error('Hintergrund lässt sich nicht malen')); i.src = u; });
+    const c = document.createElement('canvas'); c.width = b; c.height = h; c.getContext('2d').drawImage(i, 0, 0, b, h); URL.revokeObjectURL(u); return c.toDataURL('image/png').split(',')[1];
+  }
+  return { bauen, malen, hinter, healthText, strecke };
 })();
 
 </script>
