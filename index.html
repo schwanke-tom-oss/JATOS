@@ -4851,9 +4851,8 @@ html.g2 #app .rz2-tag .rz2-kopf span{color:var(--akz)}
 #app .rz2-tag>.rz2-teil{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:10px 2px!important;border-radius:0!important;border-top:1px solid rgba(255,255,255,.06)!important}
 #app .rz2-tag>.rz2-teil:first-of-type{border-top:0!important}
 /* 3. Kleinere Burg: weniger Himmel */
-.pxszene.rz2-klein-f{aspect-ratio:201/172}
-.pxszene.rz2-klein-b{aspect-ratio:201/180}
-.pxszene.rz2-klein-b canvas{margin-top:calc(-70 / 201 * 100%)}
+.pxszene.rz2-klein-f,.pxszene.rz2-klein-b{aspect-ratio:201/var(--kh,200)}
+.pxszene.rz2-klein-f canvas,.pxszene.rz2-klein-b canvas{margin-top:calc(var(--kt,40) / -201 * 100%)}
 /* 4. Wetter-Zubehör */
 .rz2-wx{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:3;transition:opacity .3s;image-rendering:pixelated}
 .rz2-wx svg{display:block}
@@ -22903,7 +22902,7 @@ function kursAnz(fertig) {
 }
 /* Abschnitt für die Einstellungen */
 /* ---------- App-Updates nur auf Knopfdruck ---------- */
-const APP_V = 173;
+const APP_V = 174;
 function updFreigabe(v) { return new Promise(res => { try { const r = indexedDB.open('alltagsplaner-update', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const t = r.result.transaction('kv', 'readwrite'); if (v) t.objectStore('kv').put(v, 'ok'); else t.objectStore('kv').delete('ok'); t.oncomplete = () => res(true); t.onerror = () => res(false); }; r.onerror = () => res(false); } catch (e) { res(false); } }); }
 ACT.appUpdate = async (d, el) => {
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -23149,15 +23148,13 @@ setTimeout(() => mkLaden(true), 5000);
 /* ---------- Spiel: JATOS rennt (Jump and Run, offline) ---------- */
 VIEWS.spiel = () => {
   const g = S.game;
-  if (UI.sub.spiel !== 'stadt') UI.sub.spiel = 'rennt';
-  const wahl = seg('spiel', [['rennt', '🏃 JATOS rennt'], ['stadt', '🏙️ Geld-Stadt']]);
-  if (UI.sub.spiel === 'stadt' && typeof gsKarte === 'function') return header('Geld-Stadt', '', 'Jedes bunte Gebäude ist eine deiner Einnahmequellen. Ihr Weg führt über die Straße zum Brunnen.') + wahl + gsKarte();
+  UI.sub.spiel = 'rennt'; const wahl = ''; // V174: Geld-Stadt entfernt (Toms Wunsch 01.01.2027)
   return header('JATOS rennt', '', `Spring über Kürbisse, Kessel und Fledermäuse und sammle Sterne. Es wird immer schneller. Dein Rekord: <b>${g.hi || 0}</b> Punkte.`) + wahl +
     `<div class="spiel"><canvas id="spiel" aria-label="Spielfeld: tippen oder Leertaste zum Springen"></canvas></div>
     <div class="row sb" style="margin:10px 2px"><span class="sub">Tippen, Leertaste oder ↑ zum Springen. Lange drücken springt höher.</span><span class="sub" id="spiel-runs">${g.runs || 0} Läufe</span></div>`;
 };
 const AFTER_ = window.AFTER || (window.AFTER = {});
-AFTER_.spiel = () => { if (UI.sub.spiel !== 'stadt') spielInit(); };
+AFTER_.spiel = () => { spielInit(); };
 function spielInit() {
   const cv = $('#spiel'); if (!cv) return;
   const ctx = cv.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -25831,7 +25828,7 @@ const PX={run:false,init:false};
 function start(){if(!PX.init){PX.init=true;fliegt=(S.settings.burgFliegt!==false);if(fliegt){J.vis=false;J.mode='drin';J.x=100;J.y=200;inselStart(false)}}if(PX.run)return;PX.run=true;last=performance.now();requestAnimationFrame(tick)}
 function aktion(msg){if(BA)return;if(fliegt){sag(msg||'Erledigt! ✨',2200);if(I.vis)iSchritt([{m:'ihupf',d:800}]);return}if(!J.vis||J.queue.length)return sag(msg||'Erledigt! ✨',2200);sag(msg||'Erledigt! ✨',2400);schritt([{m:'zaub',d:1400}])}
 let erst=true;
-return {start,akt:AKT,iakt:()=>IACT,jstate:()=>({x:Math.round(J.x),y:Math.round(J.y),mode:J.mode,sit:!!J.sit,vis:J.vis,fl:fliegt,ob:OB.map(o=>({id:o.id,x0:o.x0,y0:o.y0,x1:o.x1,y1:o.y1})),xl:null}),istate:()=>({zone:I.zone,x:Math.round(I.x),y:Math.round(I.y),mode:I.mode,sw:+SW().toFixed(2),n:I.q.length}),aktion,rufen(msg){if(fliegt||BA)return;sag(msg||'Hier bin ich!',2200);if(J.vis&&J.mode==='idle'&&!J.queue.length)AKT.hupf()},hallo(){if(!erst)return;erst=false;sag(fliegt?'Hallo von oben!':'Hallo! Willkommen in meiner Burg.',2600)}};
+return {start,akt:AKT,iakt:()=>IACT,jstate:()=>({x:Math.round(J.x),y:Math.round(J.y),mode:J.mode,sit:!!J.sit,vis:J.vis,fl:fliegt,ba:!!BA,cs:CS,cay:CAY,ob:OB.map(o=>({id:o.id,x0:o.x0,y0:o.y0,x1:o.x1,y1:o.y1})),xl:null}),istate:()=>({zone:I.zone,x:Math.round(I.x),y:Math.round(I.y),mode:I.mode,sw:+SW().toFixed(2),n:I.q.length}),aktion,rufen(msg){if(fliegt||BA)return;sag(msg||'Hier bin ich!',2200);if(J.vis&&J.mode==='idle'&&!J.queue.length)AKT.hupf()},hallo(){if(!erst)return;erst=false;sag(fliegt?'Hallo von oben!':'Hallo! Willkommen in meiner Burg.',2600)}};
 
 })();
 /* ---------- Pixel-JATOS als Begleiter über der ganzen App ---------- */
@@ -27422,10 +27419,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   addEventListener('scroll', () => { if (UI.tab === 'heute' && scrollY > 160 && merk('klein') !== today()) merk('klein', today()); }, { passive: true });
   function burgGroesse() {
     const sz = document.querySelector('.pxszene'); if (!sz) return;
-    let fl = true; try { fl = PXJ.jstate().fl; } catch (e) {}
-    const an = merk('klein') === today();
+    let fl = true, ba = false, cs = .7, cay = 53; try { const j = PXJ.jstate(); fl = j.fl; ba = !!j.ba; if (j.cs) { cs = j.cs; cay = j.cay; } } catch (e) {}
+    const an = merk('klein') === today() && !ba;
     sz.classList.toggle('rz2-klein-f', an && fl); sz.classList.toggle('rz2-klein-b', an && !fl);
+    /* V174: Ausschnitt aus der echten Größe der Burg (die fliegende Burg ist je nach Gerät unterschiedlich groß) */
+    let oben = 50, unten = 254;
+    if (fl) { oben = Math.floor(cay + cs * -8) - 4; unten = Math.ceil(cay + cs * 280) + 6; }
+    oben = Math.max(0, oben); unten = Math.min(262, Math.max(oben + 120, unten));
+    if (an) { const kt = String(oben), kh = String(unten - oben); if (sz.style.getPropertyValue('--kt') !== kt) sz.style.setProperty('--kt', kt); if (sz.style.getPropertyValue('--kh') !== kh) sz.style.setProperty('--kh', kh); }
   }
+  /* V174: Ausschnitt immer passend zum Zustand (fliegt/gelandet/Übergang), nicht nur beim Neuzeichnen */
+  setInterval(() => { try { if (UI.tab === 'heute' && !document.hidden) burgGroesse(); } catch (e) {} }, 600);
 
   /* ===== 2. Heute: Karte „Dein Tag“ ===== */
   function deinTag() {
